@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://www.gasvselectric.com/sitemap-index.xml
+Sitemap: https://www.electricvsgas.com/sitemap-index.xml

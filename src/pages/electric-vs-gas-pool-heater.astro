@@ -1,0 +1,46 @@
+---
+import ApplianceLayout from '../layouts/ApplianceLayout.astro';
+import FAQAccordion from '../components/calculators/FAQAccordion.astro';
+import PoolHeaterCalculator from '../components/calculators/PoolHeaterCalculator';
+import { APPLIANCES } from '../data/appliances';
+
+const appliance = APPLIANCES.find((a) => a.id === 'pool-heater')!;
+const canonicalURL = 'https://gasvselectric.com/electric-vs-gas-pool-heater/';
+---
+
+<ApplianceLayout appliance={appliance} canonicalURL={canonicalURL}>
+  <PoolHeaterCalculator client:load />
+
+  <Fragment slot="methodology">
+    <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">
+      <h2 class="mb-xs text-sm font-medium text-ink">Methodology &amp; assumptions</h2>
+      <p class="leading-relaxed">
+        Season heating energy is calculated in two parts. The
+        <strong class="font-medium text-ink">initial heat-up BTU</strong> raises the full pool
+        volume from ambient to target temperature using water's heat capacity of
+        <strong class="font-medium text-ink">8.34 BTU per gallon per °F</strong>. The
+        <strong class="font-medium text-ink">heat-loss BTU</strong> accounts for ongoing losses
+        modeled at <strong class="font-medium text-ink">2% of the heat-up load per day</strong>
+        across the heating season — a conservative average that bundles convection, radiation, and
+        evaporative losses for an uncovered pool.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        Gas heater efficiency is set at <strong class="font-medium text-ink">83% thermal efficiency</strong>
+        (AFUE), typical of a mid-range gas pool heater. The electric heat pump uses a fixed
+        <strong class="font-medium text-ink">COP of 5.0</strong>, representing a modern, properly
+        sized unit operating at moderate ambient temperatures. Real COP varies with air temperature:
+        COP is higher in warm weather and drops sharply below 50°F.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        Gas cost is expressed per therm (100,000 BTU); electricity is per kWh (3,412 BTU). The
+        10-year total cost of ownership adds purchase price to cumulative season operating costs
+        with no inflation adjustment. Pool covers can reduce heat loss by 50–70% and are not
+        modeled here; adding one would substantially lower both heater types' seasonal costs.
+      </p>
+    </section>
+  </Fragment>
+
+  <Fragment slot="faq">
+    <FAQAccordion faqs={appliance.faq} pageTitle={appliance.title} />
+  </Fragment>
+</ApplianceLayout>

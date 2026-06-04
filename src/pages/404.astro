@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://gasvselectric.com";
+const canonicalURL = `${siteOrigin}/404/`;
+---
+
+<BaseLayout
+  title="Page Not Found — GasVsElectric"
+  description="The page you were looking for doesn't exist."
+  canonicalURL={canonicalURL}
+>
+  <div class="mx-auto flex max-w-[760px] flex-col items-center px-lg py-5xl text-center">
+    <p class="mb-sm font-mono text-xs uppercase tracking-widest text-mute">404</p>
+    <h1 class="mb-md text-[32px] font-semibold leading-10 tracking-[-0.04em] text-ink">
+      Page not found
+    </h1>
+    <p class="mb-3xl max-w-[480px] text-lg leading-7 text-body">
+      We couldn't find what you were looking for. It may have been moved, renamed, or never existed.
+    </p>
+    <div class="flex flex-wrap justify-center gap-sm">
+      <a
+        href="/"
+        class="rounded-sm bg-primary px-md py-sm text-sm font-medium text-on-primary transition-opacity hover:opacity-90"
+      >
+        Go home
+      </a>
+      <a
+        href="/blog/"
+        class="rounded-sm border border-border px-md py-sm text-sm font-medium text-ink transition-colors hover:bg-canvas"
+      >
+        Browse articles
+      </a>
+    </div>
+  </div>
+</BaseLayout>

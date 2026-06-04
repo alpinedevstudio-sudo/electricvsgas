@@ -34,8 +34,12 @@ const { title, description, canonicalURL, ogImage, type } = Astro.props;
       })();
     </script>
 
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="ElecGas" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
 
     <!-- Inter font preconnect (fallback for Geist) -->
@@ -53,7 +57,15 @@ const { title, description, canonicalURL, ogImage, type } = Astro.props;
 
     <!-- Structured data injected by page/layout -->
     <slot name="schema" />
-    <!-- AdSense/ads head tags injected here -->
+    <!-- AdSense script — only emitted when PUBLIC_ADSENSE_CLIENT is configured -->
+    {import.meta.env.PUBLIC_ADSENSE_CLIENT && (
+      <script
+        is:inline
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${import.meta.env.PUBLIC_ADSENSE_CLIENT}`}
+        crossorigin="anonymous"
+      ></script>
+    )}
     <slot name="adsense" />
   </head>
 

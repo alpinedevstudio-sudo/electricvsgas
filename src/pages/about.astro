@@ -1,0 +1,126 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://gasvselectric.com";
+const canonicalURL = `${siteOrigin}/about/`;
+---
+
+<BaseLayout
+  title="About — GasVsElectric"
+  description="GasVsElectric provides free, unbiased calculators comparing electric vs. gas appliance costs. No paid placements. Data sourced from the EIA, DOE, and IRS."
+  canonicalURL={canonicalURL}
+>
+  <div class="mx-auto max-w-[760px] px-lg py-5xl">
+
+    <header class="mb-3xl">
+      <p class="mb-sm font-mono text-xs uppercase tracking-widest text-mute">About</p>
+      <h1 class="mb-md text-[32px] font-semibold leading-10 tracking-[-0.04em] text-ink">
+        Free, unbiased comparisons.
+      </h1>
+      <p class="text-lg leading-7 text-body">
+        GasVsElectric builds calculators that show you the real 10-year cost of going electric —
+        no sales pitch, no affiliate commissions, no sponsored results.
+      </p>
+    </header>
+
+    <div class="prose">
+
+      <h2>Our mission</h2>
+      <p>
+        Buying a heat pump, an EV, or an induction stove is a significant financial decision. The
+        sticker price tells you nothing about running costs, fuel savings, or how long it takes to
+        break even. We built GasVsElectric to close that information gap with clear, math-first
+        calculators that anyone can use.
+      </p>
+      <p>
+        Every calculator is pre-filled with real utility rate data so you get a meaningful answer
+        in under a minute. You can override any input with your own numbers to match your actual
+        electricity and gas bills.
+      </p>
+
+      <h2>No paid placements</h2>
+      <p>
+        We do not accept payment to feature specific products, brands, or results. The order in
+        which calculators appear, and the default values they use, are determined solely by data
+        relevance — not by commercial arrangements. We earn revenue only through the Google AdSense
+        ads displayed on the site.
+      </p>
+
+      <h2>Data sources</h2>
+      <p>
+        All default rate data and cost assumptions are drawn from publicly available government
+        sources:
+      </p>
+      <ul>
+        <li>
+          <strong>U.S. Energy Information Administration (EIA)</strong> — monthly electricity and
+          natural gas retail prices by state.
+          <a
+            href="https://www.eia.gov/electricity/monthly/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            eia.gov/electricity/monthly
+          </a>
+        </li>
+        <li>
+          <strong>U.S. Department of Energy (DOE)</strong> — appliance energy consumption data,
+          efficiency standards, and home energy guides.
+          <a
+            href="https://www.energy.gov/eere"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            energy.gov/eere
+          </a>
+        </li>
+        <li>
+          <strong>Internal Revenue Service (IRS)</strong> — federal tax credit amounts for
+          qualifying clean energy appliances and electric vehicles under the Inflation Reduction Act.
+          <a
+            href="https://www.irs.gov/credits-deductions/credits-for-new-clean-vehicles-purchased-in-2023-or-after"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            irs.gov — Clean Vehicle Credit
+          </a>
+        </li>
+      </ul>
+      <p>
+        We update defaults annually when new EIA rate data is published. The current defaults reflect
+        2024 averages.
+      </p>
+
+      <h2>Methodology</h2>
+      <p>
+        Each calculator computes a total cost of ownership (TCO) over a 10-year horizon. The model
+        accounts for:
+      </p>
+      <ul>
+        <li>Purchase price (electric vs. gas equivalent)</li>
+        <li>Annual energy consumption converted to your local electricity and gas rates</li>
+        <li>Applicable federal tax credits (IRA) and average maintenance cost differences</li>
+        <li>Annual cumulative savings and the break-even year</li>
+      </ul>
+      <p>
+        Calculations are performed entirely in your browser. No data you enter is transmitted to our
+        servers.
+      </p>
+
+      <h2>Disclaimer</h2>
+      <p>
+        Results are estimates for informational purposes only. Actual costs depend on your usage
+        patterns, local rates, installation costs, and other factors specific to your situation.
+        Consult a qualified professional before making purchasing or investment decisions.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Feedback, corrections, or data suggestions? Email us at
+        <a href="mailto:contact@gasvselectric.com">contact@gasvselectric.com</a>.
+      </p>
+
+    </div>
+
+  </div>
+</BaseLayout>

@@ -1,0 +1,136 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import JsonLd from "../components/seo/JsonLd.astro";
+import Breadcrumb from "../components/ui/Breadcrumb.astro";
+import AdSlot from "../components/ui/AdSlot.astro";
+import DisclaimerNote from "../components/ui/DisclaimerNote.astro";
+import { APPLIANCES } from "../data/appliances";
+import type { ApplianceConfig } from "../data/types";
+
+interface Props {
+  appliance: ApplianceConfig;
+  canonicalURL: string;
+}
+
+const { appliance, canonicalURL } = Astro.props;
+
+const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://gasvselectric.com";
+
+const webAppSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: appliance.title,
+  description: appliance.description,
+  url: canonicalURL,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "All",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+  creator: {
+    "@type": "Organization",
+    name: "GasVsElectric",
+    url: siteOrigin,
+  },
+};
+
+const breadcrumbItems = [
+  { label: "Home", href: "/" },
+  { label: "Calculators", href: "/#calculators" },
+  { label: appliance.shortTitle, href: canonicalURL },
+];
+
+// Related appliances: exclude current, pick up to 4 others
+const related = APPLIANCES.filter(
+  (a) => a.id !== appliance.id && a.id !== "rebates"
+).slice(0, 4);
+---
+
+<BaseLayout
+  title={appliance.title}
+  description={appliance.metaDescription}
+  canonicalURL={canonicalURL}
+>
+  <Fragment slot="schema">
+    <JsonLd schema={webAppSchema} />
+  </Fragment>
+
+  <article class="mx-auto max-w-[1400px] px-lg py-xl">
+
+    <!-- Breadcrumb -->
+    <div class="mb-lg">
+      <Breadcrumb items={breadcrumbItems} />
+    </div>
+
+    <!-- Page header -->
+    <header class="mb-xl">
+      <h1 class="mb-md text-[32px] font-semibold leading-10 tracking-[-0.04em] text-ink md:text-5xl md:leading-[1] md:tracking-[-0.05em]">
+        {appliance.h1}
+      </h1>
+      <p class="max-w-[42rem] text-lg leading-7 text-body">
+        {appliance.description}
+      </p>
+    </header>
+
+    <!-- Top ad -->
+    <AdSlot id="top" class="mb-xl" />
+
+    <!-- Calculator (main slot) — results region announced to screen readers -->
+    <div
+      role="region"
+      aria-label="Calculator results"
+      aria-live="polite"
+      aria-atomic="false"
+    >
+      <slot />
+      <DisclaimerNote />
+    </div>
+
+    <!-- Mid ad -->
+    <AdSlot id="mid" class="my-xl" />
+
+    <!-- Methodology section -->
+    <slot name="methodology" />
+
+    <!-- FAQ section -->
+    <slot name="faq" />
+
+    <!-- Bottom ad -->
+    <AdSlot id="bottom" class="mt-xl" />
+
+    <!-- Related calculators -->
+    {related.length > 0 && (
+      <section class="mt-4xl" aria-labelledby="related-heading">
+        <h2
+          id="related-heading"
+          class="mb-xl text-2xl font-semibold tracking-[-0.04em] text-ink"
+        >
+          More calculators
+        </h2>
+        <ul
+          class="grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-4"
+          role="list"
+        >
+          {related.map((a) => (
+            <li>
+              <a
+                href={`/${a.slug}/`}
+                class="group flex h-full flex-col rounded-md border border-hairline bg-canvas p-lg transition-shadow hover:shadow-[0_2px_2px_#0000000a,0_8px_16px_-4px_#0000000a] focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-2"
+              >
+                <p class="mb-xs text-sm font-medium text-ink group-hover:text-ink">
+                  {a.shortTitle}
+                </p>
+                <p class="mt-auto text-sm leading-snug text-body line-clamp-2">
+                  {a.description}
+                </p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+  </article>
+</BaseLayout>

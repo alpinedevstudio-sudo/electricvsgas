@@ -1,0 +1,57 @@
+---
+import ApplianceLayout from '../layouts/ApplianceLayout.astro';
+import FAQAccordion from '../components/calculators/FAQAccordion.astro';
+import WaterHeaterCalculator from '../components/calculators/WaterHeaterCalculator';
+import { APPLIANCES } from '../data/appliances';
+
+const appliance = APPLIANCES.find((a) => a.id === 'water-heater')!;
+const canonicalURL = 'https://gasvselectric.com/heat-pump-water-heater-vs-gas/';
+---
+
+<ApplianceLayout appliance={appliance} canonicalURL={canonicalURL}>
+  <WaterHeaterCalculator client:load />
+
+  <Fragment slot="methodology">
+    <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">
+      <h2 class="mb-xs text-sm font-medium text-ink">Methodology &amp; assumptions</h2>
+      <p class="leading-relaxed">
+        Hot water energy demand is estimated as
+        <strong class="font-medium text-ink">BTU/day = gallons/day &times; 8.34 lb/gal &times; 70&deg;F temperature rise</strong>
+        (from 60&deg;F incoming cold water to a 130&deg;F set point). A household of four typically uses
+        48&ndash;60 gallons per day. The household-size slider sets a default of 12 gallons per person per day;
+        you can override the daily gallons directly.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        <strong class="font-medium text-ink">Gas water heater efficiency</strong> uses a Uniform Energy Factor
+        (UEF) of 0.67 &mdash; the DOE average for a standard 40&ndash;50 gallon gas tank water heater.
+        High-efficiency condensing units run 0.80&ndash;0.96 UEF, which would reduce gas costs substantially.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        <strong class="font-medium text-ink">Heat pump water heater efficiency</strong> uses a UEF of 3.5,
+        representing a typical ENERGY STAR-certified HPWH. HPWHs operate in
+        <em>hybrid mode</em> by default &mdash; the heat pump compressor handles the majority of heating load,
+        and electric resistance elements activate during high-demand periods. In heat-pump-only mode,
+        UEF can reach 4.0 or higher.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        <strong class="font-medium text-ink">Space requirement:</strong> HPWHs extract heat from the
+        surrounding air and require at least 700&ndash;1,000 cubic feet of unconditioned or
+        semi-conditioned airspace (roughly a 10 &times; 10 &times; 7 ft room) for efficient operation.
+        A tight closet forces the unit into resistance-only mode and significantly reduces savings.
+        As a bonus, the heat-pump cycle also dehumidifies and slightly cools the surrounding space
+        during summer operation.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        Annual maintenance estimates: $30/yr for HPWH (filter cleaning, anode rod inspection),
+        $75/yr for gas water heater (anode rod replacement, annual inspection).
+        The IRA HEEHRA point-of-sale rebate covers up to $1,750 for income-qualified households
+        (&le;150% area median income); the 25C tax credit provides 30% of installed cost up to $600
+        for all eligible filers. Both programs can be stacked.
+      </p>
+    </section>
+  </Fragment>
+
+  <Fragment slot="faq">
+    <FAQAccordion faqs={appliance.faq} pageTitle={appliance.title} />
+  </Fragment>
+</ApplianceLayout>

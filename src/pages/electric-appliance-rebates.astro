@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import Breadcrumb from '../components/ui/Breadcrumb.astro';
+import AdSlot from '../components/ui/AdSlot.astro';
+import FAQAccordion from '../components/calculators/FAQAccordion.astro';
+import IRACalculator from '../components/calculators/IRACalculator';
+import { APPLIANCES } from '../data/appliances';
+
+const appliance = APPLIANCES.find((a) => a.id === 'rebates')!;
+
+const siteOrigin = (import.meta.env.SITE as string | undefined) ?? 'https://gasvselectric.com';
+const canonicalURL = `${siteOrigin}/electric-appliance-rebates/`;
+
+const pageTitle = 'IRA Appliance Rebate Calculator 2025 — How Much Can You Save?';
+const pageDescription =
+  'How much can you save with IRA federal tax credits and HEEHRA rebates for heat pumps, EVs, water heaters, induction stoves, and more. Updated for 2025.';
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: pageTitle,
+  description: pageDescription,
+  url: canonicalURL,
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'All',
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  creator: {
+    '@type': 'Organization',
+    name: 'GasVsElectric',
+    url: siteOrigin,
+  },
+};
+
+const breadcrumbItems = [
+  { label: 'Home', href: '/' },
+  { label: 'IRA Rebate Calculator', href: '/electric-appliance-rebates/' },
+];
+
+const related = APPLIANCES.filter((a) => a.id !== 'rebates').slice(0, 4);
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} canonicalURL={canonicalURL}>
+  <Fragment slot="schema">
+    <JsonLd schema={webAppSchema} />
+  </Fragment>
+
+  <article class="mx-auto max-w-[1400px] px-lg py-xl">
+
+    <!-- Breadcrumb -->
+    <div class="mb-lg">
+      <Breadcrumb items={breadcrumbItems} />
+    </div>
+
+    <!-- Page header -->
+    <header class="mb-xl">
+      <h1 class="mb-md text-[32px] font-semibold leading-10 tracking-[-0.04em] text-ink md:text-5xl md:leading-[1] md:tracking-[-0.05em]">
+        IRA Appliance Rebate Calculator 2025
+      </h1>
+      <p class="max-w-[42rem] text-lg leading-7 text-body">
+        Enter your household income and state to see exactly how much you can claim in federal
+        tax credits and HEEHRA point-of-sale rebates for each appliance you plan to buy.
+      </p>
+    </header>
+
+    <!-- Top ad -->
+    <AdSlot id="top" class="mb-xl" />
+
+    <!-- Calculator -->
+    <div
+      role="region"
+      aria-label="IRA rebate calculator results"
+      aria-live="polite"
+      aria-atomic="false"
+    >
+      <IRACalculator client:load />
+    </div>
+
+    <!-- Mid ad -->
+    <AdSlot id="mid" class="my-xl" />
+
+    <!-- Methodology -->
+    <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">
+      <h2 class="mb-xs text-sm font-medium text-ink">Methodology &amp; assumptions</h2>
+      <p class="leading-relaxed">
+        Federal tax credit amounts reflect current 25C and 30D limits under the Inflation
+        Reduction Act through 2032. The 25C Energy Efficient Home Improvement Tax Credit caps at
+        $1,200/yr for most measures (with a separate $2,000 cap for heat pumps). HEEHRA rebate
+        amounts use the statutory maximums; actual amounts depend on your state program's rules
+        and whether you are at 80% or 150% area median income.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        State rebate amounts shown are representative program amounts for states with active
+        programs as of 2025. Many states have not yet launched their HEEHRA programs; amounts
+        and eligibility rules vary by utility and income level. Always confirm current
+        availability directly with your state energy office or utility.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        Income tier thresholds in this calculator use $75,000 and $140,000 as approximate
+        proxies for the HEEHRA 80% AMI and 150% AMI thresholds, which vary by location. Visit
+        <strong class="font-medium text-ink">huduser.gov</strong> to look up your area's exact
+        median income limits.
+      </p>
+    </section>
+
+    <!-- FAQ -->
+    <FAQAccordion faqs={appliance.faq} pageTitle={pageTitle} />
+
+    <!-- Bottom ad -->
+    <AdSlot id="bottom" class="mt-xl" />
+
+    <!-- Related calculators -->
+    {related.length > 0 && (
+      <section class="mt-4xl" aria-labelledby="related-heading">
+        <h2
+          id="related-heading"
+          class="mb-xl text-2xl font-semibold tracking-[-0.04em] text-ink"
+        >
+          More calculators
+        </h2>
+        <ul
+          class="grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-4"
+          role="list"
+        >
+          {related.map((a) => (
+            <li>
+              <a
+                href={`/${a.slug}/`}
+                class="group flex h-full flex-col rounded-md border border-hairline bg-canvas p-lg transition-shadow hover:shadow-[0_2px_2px_#0000000a,0_8px_16px_-4px_#0000000a] focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-2"
+              >
+                <p class="mb-xs text-sm font-medium text-ink group-hover:text-ink">
+                  {a.shortTitle}
+                </p>
+                <p class="mt-auto text-sm leading-snug text-body line-clamp-2">
+                  {a.description}
+                </p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+  </article>
+</BaseLayout>

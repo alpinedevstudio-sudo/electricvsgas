@@ -1,0 +1,88 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  slug: string;
+  icon: string;
+  searchVolume: number;
+  avgCPC: number;
+}
+
+const { title, description, slug, icon } = Astro.props;
+
+// Lucide-style SVG inner paths (24×24 stroke-based). aria-hidden on parent SVG.
+const iconPaths: Record<string, string> = {
+  car: `<path d="M3 12l2-5h14l2 5"/><rect x="1" y="12" width="22" height="7" rx="2"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/>`,
+  thermometer: `<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>`,
+  droplets: `<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>`,
+  wind: `<path d="M9.59 4.59A2 2 0 1 1 11 8H2"/><path d="M12.43 19.41A2 2 0 1 0 14 16H2"/><path d="M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2"/>`,
+  flame: `<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>`,
+  waves: `<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2"/><path d="M2 12c.6.5 1.2 1 2.5 1C7 13 7 11 9.5 11c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2"/><path d="M2 18c.6.5 1.2 1 2.5 1C7 19 7 17 9.5 17c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2"/>`,
+  scissors: `<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/>`,
+  "badge-dollar-sign": `<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 0 0 4H8"/><path d="M12 18V6"/>`,
+};
+
+const svgContent = iconPaths[icon] ?? iconPaths["flame"] ?? "";
+---
+
+<!--
+  Full-card <a> — the link wraps the entire card surface.
+  aria-label gives AT a concise name instead of the full title+description text.
+-->
+<a
+  href={`/${slug}/`}
+  aria-label={`${title} — open calculator`}
+  class="group relative flex h-full flex-col rounded-md bg-canvas p-lg shadow-card transition-[box-shadow,background-color] duration-150 hover:bg-canvas-soft hover:shadow-card-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-2"
+>
+  <!-- Icon -->
+  <div
+    class="mb-md flex h-9 w-9 items-center justify-center rounded-sm bg-canvas-soft-2 text-ink transition-colors group-hover:bg-canvas-soft"
+    aria-hidden="true"
+  >
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      set:html={svgContent}
+    />
+  </div>
+
+  <!-- Title — display-sm -->
+  <p class="mb-xs text-[20px] font-semibold leading-7 tracking-[-0.025em] text-ink">
+    {title}
+  </p>
+
+  <!-- Description — body-sm -->
+  <p class="grow text-sm leading-5 tracking-[-0.01em] text-body line-clamp-3">
+    {description}
+  </p>
+
+  <!-- Arrow indicator -->
+  <div
+    class="mt-md flex items-center gap-xxs text-xs font-medium text-mute transition-colors group-hover:text-ink"
+    aria-hidden="true"
+  >
+    <span>Open calculator</span>
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="transition-transform group-hover:translate-x-0.5"
+    >
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+      <polyline points="12 5 19 12 12 19"></polyline>
+    </svg>
+  </div>
+</a>

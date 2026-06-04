@@ -1,0 +1,45 @@
+---
+import ApplianceLayout from '../layouts/ApplianceLayout.astro';
+import FAQAccordion from '../components/calculators/FAQAccordion.astro';
+import LawnCalculator from '../components/calculators/LawnCalculator';
+import { APPLIANCES } from '../data/appliances';
+
+const appliance = APPLIANCES.find((a) => a.id === 'lawn')!;
+const canonicalURL = 'https://gasvselectric.com/electric-vs-gas-lawn-mower/';
+---
+
+<ApplianceLayout appliance={appliance} canonicalURL={canonicalURL}>
+  <LawnCalculator client:load />
+
+  <Fragment slot="methodology">
+    <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">
+      <h2 class="mb-xs text-sm font-medium text-ink">Methodology &amp; assumptions</h2>
+      <p class="leading-relaxed">
+        Gas mower fuel consumption is modeled at
+        <strong class="font-medium text-ink">0.5 gallons per hour</strong> — the DOE average for a
+        walk-behind gas mower at normal load. Electric mower consumption is modeled at
+        <strong class="font-medium text-ink">2.0 kWh per hour</strong>, representative of a 40V–60V
+        battery platform fully loaded on dense residential grass. Riding mowers consume significantly
+        more in both categories.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        Annual maintenance defaults reflect real-world averages: electric mowers require only blade
+        sharpening and occasional cleaning (<strong class="font-medium text-ink">~$50/yr</strong>);
+        gas mowers add oil changes, air filters, spark plugs, and fuel stabilizer
+        (<strong class="font-medium text-ink">~$150/yr</strong>). Electric mowers have roughly
+        <strong class="font-medium text-ink">40% lower annual maintenance costs</strong> than
+        comparable gas models.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        The 5-year and 10-year total cost of ownership (TCO) sums purchase price plus cumulative
+        fuel and maintenance costs with no inflation adjustment. Battery replacement for electric
+        mowers (typically $60–$150 every 5–7 years) is not separately modeled but is partly
+        captured in the maintenance slider.
+      </p>
+    </section>
+  </Fragment>
+
+  <Fragment slot="faq">
+    <FAQAccordion faqs={appliance.faq} pageTitle={appliance.title} />
+  </Fragment>
+</ApplianceLayout>

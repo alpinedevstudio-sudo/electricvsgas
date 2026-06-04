@@ -1,0 +1,70 @@
+---
+import JsonLd from "../seo/JsonLd.astro";
+
+interface BreadcrumbItem {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+
+const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://gasvselectric.com";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map((item, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: item.label,
+    item: item.href.startsWith("http") ? item.href : `${siteOrigin}${item.href}`,
+  })),
+};
+---
+
+<JsonLd schema={schema} />
+
+<nav aria-label="Breadcrumb">
+  <ol class="flex flex-wrap items-center gap-xs text-sm text-mute">
+    {items.map((item, index) => {
+      const isLast = index === items.length - 1;
+      return (
+        <li class="flex items-center gap-xs">
+          {isLast ? (
+            <span class="text-ink" aria-current="page">
+              {item.label}
+            </span>
+          ) : (
+            <>
+              <a
+                href={item.href}
+                class="transition-colors hover:text-ink focus:outline-none focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-link focus-visible:outline-offset-1"
+              >
+                {item.label}
+              </a>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                class="shrink-0 text-hairline-strong"
+              >
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>

@@ -1,0 +1,51 @@
+---
+import ApplianceLayout from '../layouts/ApplianceLayout.astro';
+import FAQAccordion from '../components/calculators/FAQAccordion.astro';
+import StoveCalculator from '../components/calculators/StoveCalculator';
+import { APPLIANCES } from '../data/appliances';
+
+const appliance = APPLIANCES.find((a) => a.id === 'stove')!;
+const canonicalURL = 'https://gasvselectric.com/induction-vs-gas-stove/';
+---
+
+<ApplianceLayout appliance={appliance} canonicalURL={canonicalURL}>
+  <StoveCalculator client:load />
+
+  <Fragment slot="methodology">
+    <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">
+      <h2 class="mb-xs text-sm font-medium text-ink">Methodology &amp; assumptions</h2>
+      <p class="leading-relaxed">
+        Both burner types are modeled at a <strong class="font-medium text-ink">7,000 BTU/hr average output</strong>
+        — typical for a mid-size residential burner at medium-high heat. Actual burners range from
+        ~5,000 BTU/hr (simmer) to ~18,000 BTU/hr (high-power induction or professional gas). If you
+        cook mostly at low heat, scale cooking hours up; if you run a high-BTU wok burner, the gas
+        cost will be higher than this model shows.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        <strong class="font-medium text-ink">Gas efficiency (default 40%)</strong> reflects that open
+        burner flames heat the surrounding air, cookware sides, and kitchen rather than just the food.
+        Sealed gas burners and covered pots improve this to ~50%; open-flame wok cooking drops it
+        below 35%. <strong class="font-medium text-ink">Induction efficiency (default 84%)</strong>
+        reflects the fraction of drawn electricity that becomes heat in the cookware via electromagnetic
+        induction; the remainder is lost as ambient heat and inverter losses.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        The energy conversion factors used are: 100,000 BTU per therm of natural gas (DOE/EIA) and
+        3,412 BTU per kWh of electricity. The 10-year TCO includes appliance purchase price plus
+        cumulative annual energy cost with no inflation adjustment. Installation costs (gas line
+        capping, electrical panel upgrades) are not included.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        <strong class="font-medium text-ink">Air quality note:</strong> The energy cost model does
+        not capture the health externalities of gas combustion. A 2022 Stanford study found gas
+        cooking can raise indoor NO&#8322; above WHO guidelines. A Rocky Mountain Institute / PSE
+        Healthy Energy study attributed 12.7% of childhood asthma cases in the U.S. to gas stove
+        use. These health costs are not reflected in the dollar figures above.
+      </p>
+    </section>
+  </Fragment>
+
+  <Fragment slot="faq">
+    <FAQAccordion faqs={appliance.faq} pageTitle={appliance.title} />
+  </Fragment>
+</ApplianceLayout>

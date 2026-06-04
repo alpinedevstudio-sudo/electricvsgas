@@ -1,0 +1,184 @@
+---
+---
+
+<div class="bill-shell">
+  <svg
+    id="bill-svg"
+    viewBox="0 0 380 340"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <defs>
+      <clipPath id="bill-clip">
+        <rect width="380" height="340" rx="20"/>
+      </clipPath>
+    </defs>
+
+    <!-- Card surfaces clipped to rounded corners -->
+    <g clip-path="url(#bill-clip)">
+      <rect class="bg" width="380" height="340"/>
+      <!-- Footer strip -->
+      <rect class="footer" x="0" y="316" width="380" height="24"/>
+      <line class="footer-div" x1="0" y1="316" x2="380" y2="316"/>
+      <text class="footer-txt mono" x="190" y="330" text-anchor="middle" font-size="10">
+        electricvsgas.com · 2024 EIA data
+      </text>
+    </g>
+    <!-- Card border overlay -->
+    <rect class="border" width="380" height="340" rx="20" stroke-width="1"/>
+
+    <!-- ── Live indicator pill ── -->
+    <rect class="pill" x="16" y="14" width="130" height="28" rx="14"/>
+    <rect class="pill-ring" x="16" y="14" width="130" height="28" rx="14" stroke-width="1"/>
+    <!-- Pulse ring (SMIL) -->
+    <circle class="pulse" cx="30" cy="28" r="4">
+      <animate attributeName="r"       values="4;10;4"    dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.5;0;0.5" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <!-- Solid dot -->
+    <circle cx="30" cy="28" r="4" fill="#22c55e"/>
+    <text class="label mono" x="42" y="33" font-size="11">Live estimate</text>
+
+    <!-- ── Scenario label ── -->
+    <text id="bill-scene" class="label" x="20" y="62" font-size="13" font-weight="500">
+      Heat pump vs gas furnace
+    </text>
+
+    <!-- Divider 1 -->
+    <line class="div" x1="20" y1="76" x2="360" y2="76"/>
+
+    <!-- ── Gas row ── -->
+    <rect class="accent-g" x="20" y="91" width="3" height="11" rx="1.5"/>
+    <text class="label" x="28" y="101" font-size="12">Gas (annual)</text>
+    <text id="bill-gas" class="num mono" x="360" y="137" text-anchor="end"
+          font-size="27" font-weight="700" fill="#f97316">$2,100</text>
+
+    <!-- Divider 2 -->
+    <line class="div" x1="20" y1="151" x2="360" y2="151"/>
+
+    <!-- ── Electric row ── -->
+    <rect class="accent-e" x="20" y="163" width="3" height="11" rx="1.5"/>
+    <text class="label" x="28" y="173" font-size="12">Electric (annual)</text>
+    <text id="bill-elec" class="num mono" x="360" y="209" text-anchor="end"
+          font-size="27" font-weight="700" fill="#0070f3">$980</text>
+
+    <!-- Savings divider (strong) -->
+    <line class="div-s" x1="20" y1="225" x2="360" y2="225"/>
+
+    <!-- ── Savings row ── -->
+    <rect class="accent-s" x="20" y="237" width="3" height="11" rx="1.5"/>
+    <text class="label" x="28" y="247" font-size="12">You save annually</text>
+    <text id="bill-save" class="num mono" x="360" y="298" text-anchor="end"
+          font-size="45" font-weight="700" fill="#22c55e">$1,120</text>
+    <text id="bill-be" class="label mono" x="20" y="298" font-size="11">
+      Break-even: ~8 years
+    </text>
+  </svg>
+</div>
+
+<style>
+  .bill-shell {
+    width: 100%;
+    max-width: 380px;
+  }
+
+  #bill-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter:
+      drop-shadow(0 1px 2px rgba(0, 0, 0, 0.06))
+      drop-shadow(0 4px 24px rgba(0, 0, 0, 0.10));
+  }
+
+  /* Base font for all SVG text */
+  #bill-svg text { font-family: Geist, Inter, system-ui, sans-serif; }
+  #bill-svg .mono { font-family: "Geist Mono", ui-monospace, SFMono-Regular, monospace; }
+  #bill-svg .num  { letter-spacing: -0.03em; }
+
+  /* ── Light mode ── */
+  #bill-svg .bg          { fill: #ffffff; }
+  #bill-svg .border      { stroke: #ebebeb; fill: none; }
+  #bill-svg .footer      { fill: #fafafa; }
+  #bill-svg .footer-div  { stroke: #ebebeb; stroke-width: 1; }
+  #bill-svg .footer-txt  { fill: #aaaaaa; }
+
+  #bill-svg .pill        { fill: #fafafa; }
+  #bill-svg .pill-ring   { stroke: #ebebeb; fill: none; }
+  #bill-svg .pulse       { fill: #22c55e; }
+
+  #bill-svg .label       { fill: #888888; }
+  #bill-svg .div         { stroke: #ebebeb; stroke-width: 1; }
+  #bill-svg .div-s       { stroke: #aaaaaa; stroke-width: 1.5; }
+
+  #bill-svg .accent-g    { fill: #f97316; }
+  #bill-svg .accent-e    { fill: #0070f3; }
+  #bill-svg .accent-s    { fill: #22c55e; }
+
+  /* ── Dark mode ── */
+  html.dark #bill-svg {
+    filter: drop-shadow(0 4px 32px rgba(0, 0, 0, 0.55));
+  }
+  html.dark #bill-svg .bg         { fill: #1a1a1a; }
+  html.dark #bill-svg .border     { stroke: #2e2e2e; }
+  html.dark #bill-svg .footer     { fill: #111111; }
+  html.dark #bill-svg .footer-div { stroke: #2e2e2e; }
+  html.dark #bill-svg .footer-txt { fill: #555555; }
+
+  html.dark #bill-svg .pill       { fill: #111111; }
+  html.dark #bill-svg .pill-ring  { stroke: #2e2e2e; }
+
+  html.dark #bill-svg .label      { fill: #666666; }
+  html.dark #bill-svg .div        { stroke: #2e2e2e; }
+  html.dark #bill-svg .div-s      { stroke: #484848; }
+</style>
+
+<script>
+  (() => {
+    const SCENES = [
+      { name: "Heat pump vs gas furnace", gas: 2100, elec: 980,  save: 1120, be: 8 },
+      { name: "Electric vs gas car",      gas: 2640, elec: 780,  save: 1860, be: 7 },
+      { name: "Heat pump water heater",   gas: 720,  elec: 220,  save: 500,  be: 5 },
+      { name: "Induction vs gas stove",   gas: 540,  elec: 190,  save: 350,  be: 3 },
+    ];
+
+    function fmt(n) {
+      return '$' + n.toLocaleString('en-US');
+    }
+
+    function countTo(el, to) {
+      if (!el) return;
+      const from = parseInt((el.textContent || '').replace(/\D/g, ''), 10) || 0;
+      const ms = 700;
+      const t0 = performance.now();
+
+      function tick(now) {
+        const p = Math.min((now - t0) / ms, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt(Math.round(from + (to - from) * ease));
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    let idx = 0;
+
+    function advance() {
+      idx = (idx + 1) % SCENES.length;
+      const s = SCENES[idx];
+
+      const scene = document.getElementById('bill-scene');
+      if (scene) scene.textContent = s.name;
+
+      countTo(document.getElementById('bill-gas'),  s.gas);
+      countTo(document.getElementById('bill-elec'), s.elec);
+      countTo(document.getElementById('bill-save'), s.save);
+
+      const be = document.getElementById('bill-be');
+      if (be) be.textContent = 'Break-even: ~' + s.be + ' years';
+    }
+
+    setInterval(advance, 5000);
+  })();
+</script>

@@ -1,0 +1,279 @@
+import { useState, useMemo } from 'react';
+import SliderInput from './SliderInput';
+import IRAToggle from './IRAToggle';
+import ResultSummary from './ResultSummary';
+import CostChart from './CostChart';
+import ShareButton from './ShareButton';
+import { APPLIANCES } from '../../data/appliances';
+
+const wh = APPLIANCES.find((a) => a.id === 'water-heater')!;
+
+function def(id: string): number {
+  return wh.inputs.find((i) => i.id === id)!.default;
+}
+
+function inp(id: string) {
+  return wh.inputs.find((i) => i.id === id)!;
+}
+
+const fmtUSD = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0,
+});
+
+function fmtFixed(decimals: number) {
+  return (n: number) =>
+    n.toLocaleString('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+}
+
+const YEARS = Array.from({ length: 10 }, (_, i) => i + 1);
+
+export default function WaterHeaterCalculator() {
+  const [hpwhCost, setHpwhCost] = useState(def('hpwhCost'));
+  const [gasTankCost, setGasTankCost] = useState(def('gasTankCost'));
+  const [householdSize, setHouseholdSize] = useState(def('householdSize'));
+  const [gallonsPerDay, setGallonsPerDay] = useState(def('gallonsPerDay'));
+  const [electricityKwh, setElectricityKwh] = useState(def('electricityKwh'));
+  const [gasTherm, setGasTherm] = useState(def('gasTherm'));
+  const [iraRebate, setIraRebate] = useState(def('iraRebate'));
+  const [iraEnabled, setIraEnabled] = useState(true);
+
+  function handleHouseholdSize(size: number) {
+    setHouseholdSize(size);
+    setGallonsPerDay(size * 12);
+  }
+
+  const { hpwhCumulative, gasCumulative, breakEvenYear, gasAnnualCost, hpwhAnnualCost } =
+    useMemo(() => {
+      const BTUperDay = gallonsPerDay * 8.34 * 70;
+      const gasAnnualCost = (BTUperDay * 365) / 0.67 / 100000 * gasTherm;
+      const hpwhAnnualCost = (BTUperDay * 365) / 3412 / 3.5 * electricityKwh;
+      const upfrontHPWH = iraEnabled ? hpwhCost - iraRebate : hpwhCost;
+
+      const hpwhCum: number[] = [];
+      const gasCum: number[] = [];
+      for (let y = 1; y <= 10; y++) {
+        hpwhCum.push(upfrontHPWH + (hpwhAnnualCost + 30) * y);
+        gasCum.push(gasTankCost + (gasAnnualCost + 75) * y);
+      }
+
+      let breakEven: number | null = null;
+      for (let i = 0; i < 10; i++) {
+        if (hpwhCum[i] <= gasCum[i]) {
+          breakEven = i + 1;
+          break;
+        }
+      }
+
+      return {
+        hpwhCumulative: hpwhCum,
+        gasCumulative: gasCum,
+        breakEvenYear: breakEven,
+        gasAnnualCost,
+        hpwhAnnualCost,
+      };
+    }, [hpwhCost, gasTankCost, gallonsPerDay, electricityKwh, gasTherm, iraRebate, iraEnabled]);
+
+  const monthlySavings = (gasAnnualCost - hpwhAnnualCost) / 12;
+
+  return (
+    <div className="flex flex-col gap-xl">
+      {/* ── Water heaters ── */}
+      <section aria-labelledby="systems-heading">
+        <h2
+          id="systems-heading"
+          className="mb-lg text-xl font-semibold tracking-[-0.04em] text-ink text-balance"
+        >
+          Your water heaters
+        </h2>
+        <div className="grid grid-cols-1 gap-md sm:grid-cols-2">
+          <div className="flex flex-col gap-lg rounded-md border border-hairline bg-canvas p-lg shadow-card">
+            <p className="text-sm font-medium text-body">{wh.electricLabel}</p>
+            <SliderInput
+              {...inp('hpwhCost')}
+              value={hpwhCost}
+              onChange={setHpwhCost}
+              formatValue={(n) => fmtUSD.format(n)}
+            />
+            <SliderInput
+              {...inp('iraRebate')}
+              value={iraRebate}
+              onChange={setIraRebate}
+              formatValue={(n) => fmtUSD.format(n)}
+            />
+          </div>
+          <div className="flex flex-col gap-lg rounded-md border border-hairline bg-canvas p-lg shadow-card">
+            <p className="text-sm font-medium text-body">{wh.gasLabel}</p>
+            <SliderInput
+              {...inp('gasTankCost')}
+              value={gasTankCost}
+              onChange={setGasTankCost}
+              formatValue={(n) => fmtUSD.format(n)}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Hot water usage ── */}
+      <section aria-labelledby="usage-heading">
+        <h2
+          id="usage-heading"
+          className="mb-lg text-xl font-semibold tracking-[-0.04em] text-ink text-balance"
+        >
+          Hot water usage
+        </h2>
+        <div className="flex flex-col gap-lg rounded-md border border-hairline bg-canvas p-lg shadow-card">
+          <SliderInput
+            {...inp('householdSize')}
+            value={householdSize}
+            onChange={handleHouseholdSize}
+            formatValue={(n) => `${n} ${n === 1 ? 'person' : 'people'}`}
+          />
+          <div aria-hidden="true" className="border-t border-hairline" />
+          <SliderInput
+            {...inp('gallonsPerDay')}
+            value={gallonsPerDay}
+            onChange={setGallonsPerDay}
+            formatValue={(n) => `${n} gal/day`}
+          />
+        </div>
+      </section>
+
+      {/* ── Energy rates ── */}
+      <section aria-labelledby="rates-heading">
+        <h2
+          id="rates-heading"
+          className="mb-lg text-xl font-semibold tracking-[-0.04em] text-ink text-balance"
+        >
+          Energy rates
+        </h2>
+        <div className="flex flex-col gap-lg rounded-md border border-hairline bg-canvas p-lg shadow-card">
+          <div className="grid grid-cols-1 gap-lg sm:grid-cols-2">
+            <SliderInput
+              {...inp('electricityKwh')}
+              value={electricityKwh}
+              onChange={setElectricityKwh}
+              formatValue={(n) => `$${fmtFixed(2)(n)}/kWh`}
+            />
+            <SliderInput
+              {...inp('gasTherm')}
+              value={gasTherm}
+              onChange={setGasTherm}
+              formatValue={(n) => `$${fmtFixed(2)(n)}/therm`}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ── IRA rebate toggle ── */}
+      <IRAToggle
+        amount={iraRebate}
+        appliance="a heat pump water heater"
+        checked={iraEnabled}
+        onChange={setIraEnabled}
+      />
+
+      {/* ── Results (aria-live region) ── */}
+      <div aria-live="polite" className="flex flex-col gap-xl">
+        {/* Annual costs + monthly comparison */}
+        <section aria-labelledby="annual-heading">
+          <h2
+            id="annual-heading"
+            className="mb-lg text-xl font-semibold tracking-[-0.04em] text-ink text-balance"
+          >
+            Annual operating costs
+          </h2>
+          <div className="grid grid-cols-1 gap-md sm:grid-cols-3">
+            <div className="rounded-md border border-hairline bg-canvas p-lg shadow-card">
+              <p className="mb-sm text-xs font-medium uppercase tracking-wide text-mute">
+                HPWH annual cost
+              </p>
+              <p className="num text-2xl font-semibold tabular-nums text-ink">
+                {fmtUSD.format(hpwhAnnualCost)}
+              </p>
+              <p className="mt-xs text-xs text-body">per year to run</p>
+            </div>
+            <div className="rounded-md border border-hairline bg-canvas p-lg shadow-card">
+              <p className="mb-sm text-xs font-medium uppercase tracking-wide text-mute">
+                Gas water heater annual cost
+              </p>
+              <p className="num text-2xl font-semibold tabular-nums text-ink">
+                {fmtUSD.format(gasAnnualCost)}
+              </p>
+              <p className="mt-xs text-xs text-body">per year to run</p>
+            </div>
+            <div
+              className={[
+                'rounded-md border p-lg',
+                monthlySavings > 0
+                  ? 'border-cyan bg-cyan-soft'
+                  : 'border-hairline bg-canvas shadow-card',
+              ].join(' ')}
+            >
+              <p className="mb-sm text-xs font-medium uppercase tracking-wide text-mute">
+                Monthly comparison
+              </p>
+              <p
+                className={[
+                  'num text-2xl font-semibold tabular-nums',
+                  monthlySavings > 0 ? 'text-cyan-deep' : 'text-ink',
+                ].join(' ')}
+              >
+                {fmtUSD.format(Math.abs(monthlySavings))}
+              </p>
+              <p className="mt-xs text-xs text-body">
+                {monthlySavings > 0 ? 'saved per month vs gas' : 'extra per month vs gas'}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Total cost of ownership */}
+        <section aria-labelledby="results-heading">
+          <h2
+            id="results-heading"
+            className="mb-lg text-xl font-semibold tracking-[-0.04em] text-ink text-balance"
+          >
+            Total cost of ownership
+          </h2>
+          <ResultSummary
+            fiveYearGas={gasCumulative[4]}
+            fiveYearElectric={hpwhCumulative[4]}
+            tenYearGas={gasCumulative[9]}
+            tenYearElectric={hpwhCumulative[9]}
+            breakEvenYears={breakEvenYear}
+            gasLabel={wh.gasLabel}
+            electricLabel={wh.electricLabel}
+          />
+        </section>
+
+        {/* Year-by-year chart */}
+        <section aria-labelledby="chart-heading">
+          <h2
+            id="chart-heading"
+            className="mb-lg text-xl font-semibold tracking-[-0.04em] text-ink text-balance"
+          >
+            Year-by-year cumulative cost
+          </h2>
+          <div className="rounded-md border border-hairline bg-canvas p-lg shadow-card">
+            <CostChart
+              years={YEARS}
+              gasData={gasCumulative}
+              electricData={hpwhCumulative}
+              gasLabel={wh.gasLabel}
+              electricLabel={wh.electricLabel}
+            />
+          </div>
+        </section>
+
+        <div className="flex justify-end">
+          <ShareButton />
+        </div>
+      </div>
+    </div>
+  );
+}

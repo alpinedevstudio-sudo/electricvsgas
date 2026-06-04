@@ -1,0 +1,41 @@
+---
+import ApplianceLayout from '../layouts/ApplianceLayout.astro';
+import FAQAccordion from '../components/calculators/FAQAccordion.astro';
+import DryerCalculator from '../components/calculators/DryerCalculator';
+import { APPLIANCES } from '../data/appliances';
+
+const appliance = APPLIANCES.find((a) => a.id === 'dryer')!;
+const canonicalURL = 'https://gasvselectric.com/electric-vs-gas-dryer/';
+---
+
+<ApplianceLayout appliance={appliance} canonicalURL={canonicalURL}>
+  <DryerCalculator client:load />
+
+  <Fragment slot="methodology">
+    <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">
+      <h2 class="mb-xs text-sm font-medium text-ink">Methodology &amp; assumptions</h2>
+      <p class="leading-relaxed">
+        Electric dryer energy use is modeled at <strong class="font-medium text-ink">5 kWh per load</strong>
+        — the U.S. DOE average for a standard 240V resistance dryer on a 45-minute cycle at roughly
+        6.7 kW draw. High-efficiency heat pump dryers use 2–3 kWh per load; if you own or plan to buy
+        one, divide your electricity rate by roughly half to approximate your real operating cost.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        Gas dryer energy use is modeled at <strong class="font-medium text-ink">0.22 therms per load</strong>
+        — equivalent to about 22,000 BTU, consistent with DOE test data for a mid-size gas dryer.
+        Gas dryers also draw a small amount of electricity for the motor and controls (~0.5 kWh/load),
+        which is not included here; in practice this adds a few cents per load.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        The 10-year total cost of ownership (TCO) adds the purchase price to cumulative annual
+        operating costs with no inflation adjustment. Gas dryers typically cost $50–$150 more than
+        equivalent electric models and require a gas hookup; electric dryers require a 240V/30A circuit.
+        Neither machine includes maintenance costs, which are comparable between the two fuel types.
+      </p>
+    </section>
+  </Fragment>
+
+  <Fragment slot="faq">
+    <FAQAccordion faqs={appliance.faq} pageTitle={appliance.title} />
+  </Fragment>
+</ApplianceLayout>

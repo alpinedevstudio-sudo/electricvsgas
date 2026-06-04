@@ -1,0 +1,29 @@
+---
+import ApplianceLayout from '../layouts/ApplianceLayout.astro';
+import FAQAccordion from '../components/calculators/FAQAccordion.astro';
+import EvCarCalculator from '../components/calculators/EvCarCalculator';
+import { APPLIANCES } from '../data/appliances';
+
+const appliance = APPLIANCES.find((a) => a.id === 'car')!;
+const canonicalURL = 'https://gasvselectric.com/electric-vs-gas-car/';
+---
+
+<ApplianceLayout appliance={appliance} canonicalURL={canonicalURL}>
+  <EvCarCalculator client:load />
+
+  <Fragment slot="methodology">
+    <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">
+      <h2 class="mb-xs text-sm font-medium text-ink">Methodology &amp; assumptions</h2>
+      <p class="leading-relaxed">
+        Electricity and gas prices default to U.S. EIA national averages. Calculation excludes
+        insurance, depreciation, registration fees, and financing costs. Maintenance estimates
+        are based on industry survey data. Federal EV tax credit eligibility depends on vehicle,
+        income, and assembly requirements under the Inflation Reduction Act.
+      </p>
+    </section>
+  </Fragment>
+
+  <Fragment slot="faq">
+    <FAQAccordion faqs={appliance.faq} pageTitle={appliance.title} />
+  </Fragment>
+</ApplianceLayout>

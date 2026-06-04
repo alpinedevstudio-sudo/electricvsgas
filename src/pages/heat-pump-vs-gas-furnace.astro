@@ -1,0 +1,50 @@
+---
+import ApplianceLayout from '../layouts/ApplianceLayout.astro';
+import FAQAccordion from '../components/calculators/FAQAccordion.astro';
+import FurnaceCalculator from '../components/calculators/FurnaceCalculator';
+import { APPLIANCES } from '../data/appliances';
+
+const appliance = APPLIANCES.find((a) => a.id === 'furnace')!;
+const canonicalURL = 'https://gasvselectric.com/heat-pump-vs-gas-furnace/';
+---
+
+<ApplianceLayout appliance={appliance} canonicalURL={canonicalURL}>
+  <FurnaceCalculator client:load />
+
+  <Fragment slot="methodology">
+    <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">
+      <h2 class="mb-xs text-sm font-medium text-ink">Methodology &amp; assumptions</h2>
+      <p class="leading-relaxed">
+        Heat load is estimated at 35 BTU per square foot per hour — a standard rule of thumb for
+        U.S. mixed climates. Cold climates (Minnesota, Maine) typically run 45–60 BTU/sq ft/hr;
+        warm climates (Florida, Texas) run 15–25 BTU/sq ft/hr. Adjust heating hours to match your
+        region: mild climates average ~800 hrs/yr, mid-range ~1,500 hrs/yr, cold climates ~2,500
+        hrs/yr.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        <strong class="font-medium text-ink">COP (Coefficient of Performance)</strong> measures
+        heat delivered per unit of electricity consumed. A COP of 3.0 means 3 kWh of heat for
+        every 1 kWh used — effectively 300% efficient. Gas furnaces are physically capped below
+        100% AFUE because combustion always loses some heat up the flue. Modern cold-climate heat
+        pumps achieve a seasonal COP of 2.0–4.5.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        <strong class="font-medium text-ink">AFUE (Annual Fuel Utilization Efficiency)</strong> is
+        the fraction of gas energy converted to usable heat over a heating season. A 96% AFUE
+        furnace wastes 4 cents of every dollar of gas up the flue. Federal minimum is 80% AFUE;
+        high-efficiency models run 95–98%.
+      </p>
+      <p class="mt-sm leading-relaxed">
+        CO&#8322; estimates use 11.7 lbs/therm for natural gas combustion (EPA) and 0.92 lbs/kWh
+        for the U.S. average grid (EPA eGRID 2022). In states with a cleaner grid the heat pump
+        CO&#8322; advantage grows; in coal-heavy grids it shrinks. Maintenance estimates: $200/yr
+        for heat pump, $350/yr for gas furnace. The IRA 25C tax credit is capped at $2,000 for
+        heat pump installations through 2032.
+      </p>
+    </section>
+  </Fragment>
+
+  <Fragment slot="faq">
+    <FAQAccordion faqs={appliance.faq} pageTitle={appliance.title} />
+  </Fragment>
+</ApplianceLayout>

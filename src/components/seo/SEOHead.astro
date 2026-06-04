@@ -12,7 +12,7 @@ const canonical = String(canonicalURL);
 const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://gasvselectric.com";
 const ogImageURL = ogImage
   ? new URL(ogImage, siteOrigin).href
-  : `${siteOrigin}/og-default.png`;
+  : `${siteOrigin}/og-default.jpg`;
 ---
 
 <meta name="description" content={description} />

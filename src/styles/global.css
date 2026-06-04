@@ -102,6 +102,12 @@ html.dark {
   /* Selection */
   --color-selection-bg: #ededed;
   --color-selection-fg: #111111;
+
+  /* Semantic tints — recalibrated for dark surfaces */
+  --color-cyan-soft: #0d2e27;
+  --color-cyan-deep: #4ee3c2;
+  --color-warning-soft: #2d1c05;
+  --color-warning-deep: #ffc55c;
 }
 
 /* Dark mode shadow overrides — black shadows are invisible on dark surfaces */

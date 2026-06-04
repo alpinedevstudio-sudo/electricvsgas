@@ -1,0 +1,36 @@
+---
+interface Props {
+  id: string;
+  adSlotId?: string;
+  class?: string;
+}
+
+const { id, adSlotId, class: className } = Astro.props;
+const clientId = import.meta.env.PUBLIC_ADSENSE_CLIENT as string | undefined;
+const showReal = Boolean(clientId && adSlotId);
+---
+
+{showReal ? (
+  <>
+    <ins
+      class:list={["adsbygoogle", className]}
+      style="display:block"
+      data-ad-client={clientId}
+      data-ad-slot={adSlotId}
+      data-ad-format="auto"
+      data-full-width-responsive="true"
+    ></ins>
+    <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </>
+) : (
+  <div
+    class:list={[
+      "flex min-h-[90px] items-center justify-center rounded-md border border-dashed border-hairline bg-canvas-soft-2 text-xs text-mute",
+      className,
+    ]}
+    data-ad-slot={id}
+    aria-label={`Advertisement — ${id}`}
+  >
+    <span class="sr-only">Advertisement</span>
+  </div>
+)}

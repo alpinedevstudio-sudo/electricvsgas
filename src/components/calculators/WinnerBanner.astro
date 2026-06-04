@@ -1,0 +1,41 @@
+---
+interface Props {
+  winner: 'electric' | 'gas' | 'tie';
+  electricLabel?: string;
+  gasLabel?: string;
+}
+
+const { winner, electricLabel = 'Electric', gasLabel = 'Gas' } = Astro.props;
+
+const config = {
+  electric: {
+    label: electricLabel,
+    banner: 'bg-cyan-soft border-cyan text-cyan-deep',
+    icon: '⚡',
+    message: `${electricLabel} is the cheaper option`,
+  },
+  gas: {
+    label: gasLabel,
+    banner: 'bg-warning-soft border-warning text-warning-deep',
+    icon: '🔥',
+    message: `${gasLabel} is the cheaper option`,
+  },
+  tie: {
+    label: 'Tie',
+    banner: 'bg-canvas-soft-2 border-hairline text-body',
+    icon: '≈',
+    message: 'The two options cost about the same',
+  },
+} as const;
+
+const { banner, icon, message } = config[winner];
+---
+
+<div
+  class:list={['flex items-center gap-sm rounded-lg border px-lg py-md', banner]}
+  role="status"
+  aria-live="polite"
+>
+  <span class="shrink-0 text-lg leading-none" aria-hidden="true">{icon}</span>
+  <p class="text-sm font-medium">{message}.</p>
+</div>

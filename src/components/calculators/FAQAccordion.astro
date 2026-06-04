@@ -1,0 +1,62 @@
+---
+interface FAQ {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  faqs: FAQ[];
+  pageTitle: string;
+}
+
+const { faqs, pageTitle } = Astro.props;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  name: pageTitle,
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: a,
+    },
+  })),
+};
+---
+
+<section class="mt-xl" aria-labelledby="faq-heading">
+  <h2 id="faq-heading" class="mb-lg text-xl font-semibold tracking-tight text-ink">
+    Frequently asked questions
+  </h2>
+
+  <div class="divide-y divide-hairline rounded-lg border border-hairline bg-canvas">
+    {faqs.map(({ q, a }, i) => (
+      <details class="group" open={i === 0}>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-md px-lg py-md text-sm font-medium text-ink hover:bg-canvas-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan">
+          {q}
+          {/* Chevron icon — rotates when open */}
+          <svg
+            aria-hidden="true"
+            class="h-4 w-4 shrink-0 text-mute transition-transform group-open:rotate-180"
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M4 6L8 10L12 6"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </summary>
+        <p class="px-lg pt-xs pb-md text-sm leading-relaxed text-body">{a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

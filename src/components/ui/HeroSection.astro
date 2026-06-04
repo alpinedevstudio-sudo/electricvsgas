@@ -1,0 +1,84 @@
+---
+import { APPLIANCES } from "../../data/appliances";
+import BillCard from "./BillCard.astro";
+
+const rebates = APPLIANCES.find((a) => a.id === "rebates");
+if (!rebates) throw new Error("APPLIANCES must include an entry with id 'rebates'");
+const rebatesHref = `/${rebates.slug}/`;
+---
+
+<section
+  class="relative overflow-hidden bg-canvas py-4xl md:py-section"
+  aria-labelledby="hero-headline"
+>
+  <!-- Atmospheric mesh gradient backdrop (decorative, hero-scale only) -->
+  <div class="hero-mesh" aria-hidden="true"></div>
+
+  <div class="relative z-10 mx-auto max-w-[1400px] px-lg">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:gap-4xl">
+
+      <!-- ── Left: text content ── -->
+      <div class="flex-1 min-w-0">
+        <!-- Mono eyebrow badge -->
+        <div class="mb-lg inline-flex items-center gap-sm rounded-full bg-canvas-soft px-sm py-xxs ring-1 ring-hairline">
+          <span class="font-mono text-xs text-mute">
+            Free &nbsp;·&nbsp; 2024 EIA data &nbsp;·&nbsp; No signup required
+          </span>
+        </div>
+
+        <!-- H1 — display-xl, sentence-case, period-terminated, text-balance -->
+        <h1
+          id="hero-headline"
+          class="mb-md max-w-[48rem] text-balance text-[40px] font-semibold leading-none tracking-[-0.05em] text-ink md:text-5xl"
+        >
+          Compare electric vs gas.<br />See the real savings.
+        </h1>
+
+        <!-- Subheadline — body-lg -->
+        <p class="mb-xl max-w-[42rem] text-lg leading-7 text-body">
+          Free cost calculators for cars, furnaces, water heaters, dryers, stoves,
+          pool heaters, and lawn mowers. Enter your local utility rates and see the
+          break-even year — no account needed.
+        </p>
+
+        <!-- CTA row — button-primary + button-secondary -->
+        <div class="mb-4xl flex flex-wrap items-center gap-sm">
+          <a
+            href="#calculators"
+            class="inline-flex h-12 items-center rounded-pill bg-primary px-lg text-base font-medium text-on-primary transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-2"
+          >
+            Browse calculators
+          </a>
+          <a
+            href={rebatesHref}
+            class="inline-flex h-12 items-center rounded-pill border border-hairline bg-canvas px-lg text-base font-medium text-ink transition-colors hover:bg-canvas-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-2"
+          >
+            Find rebates
+          </a>
+        </div>
+
+        <!-- Stat callouts -->
+        <dl class="flex flex-wrap items-center gap-xl">
+          <div>
+            <dt class="text-xs font-mono text-mute">Calculators</dt>
+            <dd class="num text-2xl font-semibold tracking-[-0.04em] text-ink">8</dd>
+          </div>
+          <div class="border-l border-hairline pl-xl">
+            <dt class="text-xs font-mono text-mute">States covered</dt>
+            <dd class="num text-2xl font-semibold tracking-[-0.04em] text-ink">51</dd>
+          </div>
+          <div class="border-l border-hairline pl-xl">
+            <dt class="text-xs font-mono text-mute">Data source</dt>
+            <dd class="text-sm font-medium text-ink">2024 EIA</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- ── Right: animated bill card (desktop only) ── -->
+      <div class="hidden lg:flex lg:shrink-0 lg:w-[400px] lg:justify-center">
+        <BillCard />
+      </div>
+
+    </div>
+  </div>
+</section>

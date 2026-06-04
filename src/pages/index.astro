@@ -1,11 +1,178 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import BaseLayout from "../layouts/BaseLayout.astro";
+import JsonLd from "../components/seo/JsonLd.astro";
+import HeroSection from "../components/ui/HeroSection.astro";
+import ApplianceCard from "../components/ui/ApplianceCard.astro";
+import { APPLIANCES } from "../data/appliances";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://gasvselectric.com";
+const canonicalURL = `${siteOrigin}/`;
+
+const siteTitle = "GasVsElectric — Electric vs Gas Appliance Cost Calculators";
+const siteDescription =
+  "Free calculators comparing electric vs. gas appliance costs. EV vs gas car, heat pump vs furnace, induction vs gas stove, and more. Based on 2024 EIA data.";
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "GasVsElectric",
+  url: siteOrigin,
+  description: siteDescription,
+  publisher: {
+    "@type": "Organization",
+    name: "GasVsElectric",
+    url: siteOrigin,
+  },
+};
+
+const webPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: siteTitle,
+  url: canonicalURL,
+  description: siteDescription,
+  isPartOf: { "@type": "WebSite", url: siteOrigin },
+};
+
+const steps = [
+  {
+    number: "01",
+    title: "Choose your appliance.",
+    body: "Pick from eight categories — cars, furnaces, water heaters, dryers, stoves, pool heaters, lawn mowers, or the state rebate finder.",
+  },
+  {
+    number: "02",
+    title: "Enter your local rates.",
+    body: "Pre-filled with real 2024 EIA averages for your state. Adjust electricity ($/kWh) and gas ($/therm) to match your actual bill.",
+  },
+  {
+    number: "03",
+    title: "See your break-even year.",
+    body: "The calculator shows total cost over 10 years, annual savings, and the exact year the electric option pays for itself.",
+  },
+];
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout title={siteTitle} description={siteDescription} canonicalURL={canonicalURL}>
+  <Fragment slot="schema">
+    <JsonLd schema={websiteSchema} />
+    <JsonLd schema={webPageSchema} />
+  </Fragment>
+
+  <!-- ── Hero ── -->
+  <HeroSection />
+
+  <!-- ── Appliance grid ── -->
+  <section
+    id="calculators"
+    class="bg-canvas-soft py-5xl"
+    aria-labelledby="calculators-heading"
+  >
+    <div class="mx-auto max-w-[1400px] px-lg">
+      <!-- Section eyebrow + headline -->
+      <p class="mb-sm font-mono text-xs uppercase tracking-widest text-mute">
+        Calculators
+      </p>
+      <h2
+        id="calculators-heading"
+        class="mb-xl text-balance text-[32px] font-semibold leading-10 tracking-[-0.04em] text-ink"
+      >
+        Choose an appliance.
+      </h2>
+
+      <!-- 4-up desktop → 2-up tablet → 1-up mobile -->
+      <ul
+        class="grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-4"
+        role="list"
+      >
+        {APPLIANCES.map((appliance) => (
+          <li>
+            <ApplianceCard
+              title={appliance.shortTitle}
+              description={appliance.description}
+              slug={appliance.slug}
+              icon={appliance.icon}
+              searchVolume={appliance.searchVolume}
+              avgCPC={appliance.avgCPC}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── How it works — polarity-flipped dark band ── -->
+  <section
+    class="bg-primary py-5xl"
+    aria-labelledby="how-heading"
+  >
+    <div class="mx-auto max-w-[1400px] px-lg">
+      <p class="mb-sm font-mono text-xs uppercase tracking-widest text-on-primary/50">
+        How it works
+      </p>
+      <h2
+        id="how-heading"
+        class="mb-4xl text-balance text-[32px] font-semibold leading-10 tracking-[-0.04em] text-on-primary"
+      >
+        Real numbers in three steps.
+      </h2>
+
+      <ol class="grid grid-cols-1 gap-lg sm:grid-cols-3">
+        {steps.map((step) => (
+          <li class="flex flex-col gap-md border-t border-on-primary/20 pt-lg">
+            <span
+              class="font-mono text-xs tracking-widest text-on-primary/40"
+              aria-hidden="true"
+            >
+              {step.number}
+            </span>
+            <h3 class="text-[20px] font-semibold leading-7 tracking-[-0.025em] text-on-primary">
+              {step.title}
+            </h3>
+            <p class="text-sm leading-5 text-on-primary/70">
+              {step.body}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ── Why compare? ── -->
+  <section
+    class="bg-canvas py-5xl"
+    aria-labelledby="why-heading"
+  >
+    <div class="mx-auto max-w-[1400px] px-lg">
+      <div class="max-w-[42rem]">
+        <p class="mb-sm font-mono text-xs uppercase tracking-widest text-mute">
+          Why compare
+        </p>
+        <h2
+          id="why-heading"
+          class="mb-lg text-balance text-[32px] font-semibold leading-10 tracking-[-0.04em] text-ink"
+        >
+          The sticker price is only half the story.
+        </h2>
+        <p class="mb-lg text-lg leading-7 text-body">
+          An electric vehicle or heat pump often costs more upfront than its gas
+          equivalent. But when you factor in fuel savings, lower maintenance, and
+          federal tax credits, the total 10-year cost can flip dramatically —
+          especially as electricity rates stay flat while gas prices spike.
+        </p>
+        <p class="mb-xl text-base leading-6 text-body">
+          GasVsElectric uses real 2024 EIA utility rate data for all 50 states
+          and DC. Every calculator lets you override the defaults with your
+          actual bill numbers so the comparison reflects your home, not a
+          national average.
+        </p>
+        <a
+          href="#calculators"
+          class="inline-flex h-12 items-center rounded-pill bg-primary px-lg text-base font-medium text-on-primary transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-2"
+        >
+          Start comparing
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

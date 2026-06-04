@@ -27,11 +27,10 @@ const svgContent = iconPaths[icon] ?? iconPaths["flame"] ?? "";
 
 <!--
   Full-card <a> — the link wraps the entire card surface.
-  aria-label gives AT a concise name instead of the full title+description text.
+  Accessible name comes from the visible title + description text inside the link.
 -->
 <a
   href={`/${slug}/`}
-  aria-label={`${title} — open calculator`}
   class="group relative flex h-full flex-col rounded-md bg-canvas p-lg shadow-card transition-[box-shadow,background-color] duration-150 hover:bg-canvas-soft hover:shadow-card-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-2"
 >
   <!-- Icon -->

@@ -67,6 +67,15 @@ const { title, description, canonicalURL, ogImage, type } = Astro.props;
       ></script>
     )}
     <slot name="adsense" />
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-8051HPSPJ9" is:inline></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-8051HPSPJ9');
+    </script>
   </head>
 
   <body class="flex min-h-screen flex-col bg-canvas-soft font-sans text-ink antialiased">

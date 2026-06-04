@@ -15,10 +15,19 @@ pnpm-debug.log*
 
 # environment variables
 .env
+.env.local
+.env.*.local
 .env.production
 
 # macOS-specific files
 .DS_Store
 
-# jetbrains setting folder
+# editor directories
 .idea/
+.vscode/
+
+# wrangler local state (sqlite for D1, KV cache, etc.)
+.wrangler/
+
+# AI agent working directories
+.agents/

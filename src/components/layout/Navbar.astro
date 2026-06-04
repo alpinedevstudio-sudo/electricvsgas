@@ -1,0 +1,227 @@
+---
+import { APPLIANCES } from "../../data/appliances";
+import ThemeToggle from "../ui/ThemeToggle.astro";
+
+const calculators = APPLIANCES.filter((a) => a.id !== "rebates");
+const rebates = APPLIANCES.find((a) => a.id === "rebates");
+if (!rebates) throw new Error("APPLIANCES must include an entry with id 'rebates'");
+
+const navLinks = [
+  { label: "Home", href: "/" },
+  { label: "Blog", href: "/blog/" },
+  { label: "About", href: "/about/" },
+];
+
+const currentPath = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === "/" ? currentPath === "/" : currentPath.startsWith(href);
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-hairline bg-canvas"
+  role="banner"
+>
+  <div class="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-lg">
+
+    <!-- Logo -->
+    <a
+      href="/"
+      class="flex items-center gap-xs rounded-sm text-base font-semibold tracking-tight text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-2"
+      aria-label="GasVsElectric — home"
+    >
+      <span aria-hidden="true" class="text-lg">⚡</span>
+      <span>GasVsElectric</span>
+    </a>
+
+    <!-- Desktop nav -->
+    <nav
+      class="hidden items-center gap-xxs md:flex"
+      aria-label="Primary navigation"
+    >
+      <a
+        href="/"
+        class:list={[
+          "rounded-full px-sm py-xs text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-1",
+          isActive("/")
+            ? "bg-canvas-soft-2 font-medium text-ink"
+            : "text-body hover:bg-canvas-soft hover:text-ink",
+        ]}
+        aria-current={isActive("/") ? "page" : undefined}
+      >
+        Home
+      </a>
+
+      <!-- Calculators dropdown (pure CSS — details/summary) -->
+      <details class="group/calc relative">
+        <summary
+          class="flex cursor-pointer select-none list-none items-center gap-xxs rounded-full px-sm py-xs text-sm text-body transition-colors hover:bg-canvas-soft hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-1"
+          aria-haspopup="true"
+        >
+          Calculators
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="shrink-0 transition-transform duration-150 group-open/calc:rotate-180"
+            aria-hidden="true"
+          >
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </summary>
+
+        <ul class="absolute left-0 top-[calc(100%+6px)] z-50 w-64 rounded-md border border-hairline bg-canvas py-xs shadow-[0_2px_2px_#0000000a,0_8px_16px_-4px_#0000000a]">
+          {calculators.map((a) => (
+            <li>
+              <a
+                href={`/${a.slug}/`}
+                class="block px-sm py-xs text-sm text-body transition-colors hover:bg-canvas-soft hover:text-ink focus:outline-none focus-visible:bg-canvas-soft focus-visible:text-ink focus-visible:outline-none"
+                aria-current={currentPath.startsWith(`/${a.slug}`) ? "page" : undefined}
+              >
+                {a.shortTitle}
+              </a>
+            </li>
+          ))}
+          <li class="my-xs border-t border-hairline" aria-hidden="true" />
+          <li>
+            <a
+              href={`/${rebates.slug}/`}
+              class="block px-sm py-xs text-sm font-medium text-link transition-colors hover:text-link-deep focus:outline-none focus-visible:outline-none focus-visible:text-link-deep"
+              aria-current={currentPath.startsWith(`/${rebates.slug}`) ? "page" : undefined}
+            >
+              {rebates.shortTitle}
+            </a>
+          </li>
+        </ul>
+      </details>
+
+      {navLinks.slice(1).map((link) => (
+        <a
+          href={link.href}
+          class:list={[
+            "rounded-full px-sm py-xs text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-1",
+            isActive(link.href)
+              ? "bg-canvas-soft-2 font-medium text-ink"
+              : "text-body hover:bg-canvas-soft hover:text-ink",
+          ]}
+          aria-current={isActive(link.href) ? "page" : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Theme toggle (desktop) + mobile group -->
+    <div class="flex items-center gap-xs">
+      <ThemeToggle />
+
+    <!-- Mobile hamburger (pure CSS — details/summary) -->
+    <details class="group/mobile relative md:hidden">
+      <summary
+        class="flex h-9 w-9 cursor-pointer select-none items-center justify-center rounded-sm text-ink transition-colors hover:bg-canvas-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-1"
+        aria-label="Open navigation menu"
+      >
+        <!-- Hamburger icon (closed state) -->
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="group-open/mobile:hidden"
+          aria-hidden="true"
+        >
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <!-- Close (X) icon (open state) -->
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="hidden group-open/mobile:block"
+          aria-hidden="true"
+        >
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </summary>
+
+      <nav
+        class="absolute right-0 top-[calc(100%+8px)] z-50 w-72 overflow-hidden rounded-md border border-hairline bg-canvas shadow-[0_2px_2px_#0000000a,0_8px_16px_-4px_#0000000a]"
+        aria-label="Mobile navigation"
+      >
+        <ul class="py-xs">
+          <li>
+            <a
+              href="/"
+              class="block px-md py-xs text-sm text-body transition-colors hover:bg-canvas-soft hover:text-ink focus:outline-none focus-visible:bg-canvas-soft"
+              aria-current={isActive("/") ? "page" : undefined}
+            >
+              Home
+            </a>
+          </li>
+
+          <!-- Calculators section -->
+          <li>
+            <p class="px-md pb-xxs pt-sm font-mono text-xs uppercase tracking-widest text-mute">
+              Calculators
+            </p>
+          </li>
+          {calculators.map((a) => (
+            <li>
+              <a
+                href={`/${a.slug}/`}
+                class="block px-md py-xs text-sm text-body transition-colors hover:bg-canvas-soft hover:text-ink focus:outline-none focus-visible:bg-canvas-soft"
+                aria-current={currentPath.startsWith(`/${a.slug}`) ? "page" : undefined}
+              >
+                {a.shortTitle}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a
+              href={`/${rebates.slug}/`}
+              class="block px-md py-xs text-sm font-medium text-link transition-colors hover:text-link-deep focus:outline-none focus-visible:text-link-deep"
+              aria-current={currentPath.startsWith(`/${rebates.slug}`) ? "page" : undefined}
+            >
+              {rebates.shortTitle}
+            </a>
+          </li>
+
+          <li class="my-xs border-t border-hairline" aria-hidden="true" />
+
+          {navLinks.slice(1).map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="block px-md py-xs text-sm text-body transition-colors hover:bg-canvas-soft hover:text-ink focus:outline-none focus-visible:bg-canvas-soft"
+                aria-current={isActive(link.href) ? "page" : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+    </div><!-- end theme+mobile group -->
+
+  </div>
+</header>

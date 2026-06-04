@@ -1,0 +1,83 @@
+---
+// No server-side state — theme is determined client-side
+---
+
+<button
+  id="theme-toggle"
+  type="button"
+  aria-label="Switch to dark mode"
+  class="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-canvas text-ink transition-colors hover:bg-canvas-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-1"
+>
+  <!-- Moon icon: visible in light mode, click → dark -->
+  <svg
+    class="theme-icon-moon"
+    xmlns="http://www.w3.org/2000/svg"
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+  </svg>
+
+  <!-- Sun icon: visible in dark mode, click → light -->
+  <svg
+    class="theme-icon-sun"
+    xmlns="http://www.w3.org/2000/svg"
+    width="13"
+    height="13"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4" />
+    <line x1="12" y1="2" x2="12" y2="6" />
+    <line x1="12" y1="18" x2="12" y2="22" />
+    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76" />
+    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07" />
+    <line x1="2" y1="12" x2="6" y2="12" />
+    <line x1="18" y1="12" x2="22" y2="12" />
+    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24" />
+    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93" />
+  </svg>
+</button>
+
+<script>
+  const btn = document.getElementById('theme-toggle') as HTMLButtonElement | null;
+
+  function updateAriaLabel(isDark: boolean) {
+    btn?.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+
+  function applyTheme(isDark: boolean, persist: boolean = false) {
+    document.documentElement.classList.toggle('dark', isDark);
+    if (persist) {
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+    updateAriaLabel(isDark);
+  }
+
+  // Sync aria-label with the current DOM state (class already set by inline script)
+  updateAriaLabel(document.documentElement.classList.contains('dark'));
+
+  btn?.addEventListener('click', () => {
+    const nowDark = document.documentElement.classList.contains('dark');
+    applyTheme(!nowDark, true);
+  });
+
+  // Reacts to OS changes only when the user has not manually overridden
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!localStorage.getItem('theme')) {
+      applyTheme(e.matches, false);
+    }
+  });
+</script>

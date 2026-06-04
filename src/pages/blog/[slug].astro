@@ -1,0 +1,209 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import JsonLd from "../../components/seo/JsonLd.astro";
+import Breadcrumb from "../../components/ui/Breadcrumb.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://gasvselectric.com";
+const canonicalURL = `${siteOrigin}/blog/${post.id}/`;
+
+const formattedDate = post.data.publishDate.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
+const isoDate = post.data.publishDate.toISOString();
+const isoUpdated = post.data.updatedDate?.toISOString() ?? isoDate;
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: isoDate,
+  dateModified: isoUpdated,
+  author: {
+    "@type": "Person",
+    name: post.data.author,
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "GasVsElectric",
+    url: siteOrigin,
+  },
+  url: canonicalURL,
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": canonicalURL,
+  },
+};
+
+const breadcrumbItems = [
+  { label: "Home", href: "/" },
+  { label: "Blog", href: "/blog" },
+  { label: post.data.title, href: canonicalURL },
+];
+
+const calculatorMap: Record<string, { href: string; label: string; description: string }> = {
+  car: {
+    href: "/electric-vs-gas-car/",
+    label: "EV vs Gas Car Calculator",
+    description: "Calculate your 5-year total cost of ownership, break-even year, and tax credit eligibility.",
+  },
+  furnace: {
+    href: "/heat-pump-vs-gas-furnace/",
+    label: "Heat Pump vs Gas Furnace Calculator",
+    description: "Enter your home size and local energy rates to see annual heating costs side by side.",
+  },
+  "water-heater": {
+    href: "/heat-pump-water-heater-vs-gas/",
+    label: "Water Heater Calculator",
+    description: "Plug in your daily hot water use and energy rates to find your payback period.",
+  },
+  dryer: {
+    href: "/electric-vs-gas-dryer/",
+    label: "Electric vs Gas Dryer Calculator",
+    description: "Compare the lifetime cost of electric and gas dryers for your household.",
+  },
+  stove: {
+    href: "/induction-vs-gas-stove/",
+    label: "Induction vs Gas Stove Calculator",
+    description: "Compare cooking efficiency and annual energy costs for induction and gas ranges.",
+  },
+  "pool-heater": {
+    href: "/electric-vs-gas-pool-heater/",
+    label: "Pool Heater Calculator",
+    description: "Find the cheapest way to heat your pool based on your local rates.",
+  },
+  "lawn-mower": {
+    href: "/electric-vs-gas-lawn-mower/",
+    label: "Electric vs Gas Lawn Mower Calculator",
+    description: "Compare 10-year ownership costs for electric and gas lawn mowers.",
+  },
+};
+
+const calculator = post.data.applianceId ? calculatorMap[post.data.applianceId] : undefined;
+---
+
+<BaseLayout
+  title={`${post.data.title} | GasVsElectric`}
+  description={post.data.description}
+  canonicalURL={canonicalURL}
+  type="article"
+>
+  <Fragment slot="schema">
+    <JsonLd schema={articleSchema} />
+  </Fragment>
+
+  <div class="mx-auto max-w-[1400px] px-lg py-xl">
+    <div class="mx-auto max-w-[720px]">
+      <div class="mb-lg">
+        <Breadcrumb items={breadcrumbItems} />
+      </div>
+      <!-- Article header -->
+      <header class="mb-xl">
+        <time
+          datetime={isoDate}
+          class="font-mono text-[11px] uppercase tracking-wider text-mute"
+        >
+          {formattedDate}
+        </time>
+
+        <h1 class="mt-sm text-[28px] font-semibold leading-9 tracking-[-0.04em] text-ink text-balance md:text-[36px] md:leading-[1.15]">
+          {post.data.title}
+        </h1>
+
+        <p class="mt-md text-lg leading-7 text-body">
+          {post.data.description}
+        </p>
+
+        <div class="mt-lg border-t border-hairline pt-lg">
+          <p class="text-sm text-mute">
+            By <span class="font-medium text-body">{post.data.author}</span>
+          </p>
+        </div>
+      </header>
+
+      <!-- Article body -->
+      <div class="prose">
+        <Content />
+      </div>
+
+      <!-- Calculator CTA -->
+      {calculator && (
+        <aside
+          class="mt-4xl rounded-lg border border-hairline bg-canvas p-xl shadow-card"
+          aria-label="Related calculator"
+        >
+          <p class="font-mono text-[11px] uppercase tracking-wider text-mute">
+            Run the numbers
+          </p>
+          <h2 class="mt-xs text-xl font-semibold tracking-[-0.03em] text-ink text-balance">
+            {calculator.label}
+          </h2>
+          <p class="mt-sm text-sm leading-relaxed text-body">
+            {calculator.description}
+          </p>
+          <a
+            href={calculator.href}
+            class="mt-lg inline-flex items-center gap-xs rounded-full bg-primary px-sm py-xs text-sm font-medium text-on-primary transition-opacity hover:opacity-90 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Open calculator
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </aside>
+      )}
+
+      <!-- Back to blog -->
+      <div class="mt-xl border-t border-hairline pt-xl">
+        <a
+          href="/blog/"
+          class="inline-flex items-center gap-xs text-sm font-medium text-body transition-colors hover:text-ink focus:outline-none focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-link focus-visible:outline-offset-2"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          All articles
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,70 @@
+---
+import SEOHead from "../components/seo/SEOHead.astro";
+import Navbar from "../components/layout/Navbar.astro";
+import Footer from "../components/layout/Footer.astro";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalURL: string | URL;
+  ogImage?: string;
+  type?: "website" | "article";
+}
+
+const { title, description, canonicalURL, ogImage, type } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fafafa" />
+    <meta name="color-scheme" content="light" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Inter font preconnect (fallback for Geist) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <title>{title}</title>
+    <SEOHead
+      title={title}
+      description={description}
+      canonicalURL={canonicalURL}
+      ogImage={ogImage}
+      type={type}
+    />
+
+    <!-- Structured data injected by page/layout -->
+    <slot name="schema" />
+    <!-- AdSense/ads head tags injected here -->
+    <slot name="adsense" />
+  </head>
+
+  <body class="flex min-h-screen flex-col bg-canvas-soft font-sans text-ink antialiased">
+    <!-- Skip navigation — visible on focus for keyboard users -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-sm focus:bg-primary focus:px-md focus:py-sm focus:text-sm focus:font-medium focus:text-on-primary focus:outline-none focus:ring-2 focus:ring-on-primary focus:ring-offset-2 focus:ring-offset-primary"
+    >
+      Skip to main content
+    </a>
+
+    <Navbar />
+
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="flex-1 outline-none"
+    >
+      <slot />
+    </main>
+
+    <Footer />
+  </body>
+</html>

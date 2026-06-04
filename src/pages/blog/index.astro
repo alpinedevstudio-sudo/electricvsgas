@@ -1,0 +1,63 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BlogCard from "../../components/ui/BlogCard.astro";
+import Breadcrumb from "../../components/ui/Breadcrumb.astro";
+
+const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://gasvselectric.com";
+const canonicalURL = `${siteOrigin}/blog`;
+
+const posts = (await getCollection("blog")).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+);
+
+const breadcrumbItems = [
+  { label: "Home", href: "/" },
+  { label: "Blog", href: "/blog" },
+];
+---
+
+<BaseLayout
+  title="Blog — Electric vs Gas Appliance Guides | GasVsElectric"
+  description="In-depth guides on EV tax credits, heat pump efficiency, water heater savings, and more. Real numbers, no filler."
+  canonicalURL={canonicalURL}
+>
+  <div class="mx-auto max-w-[1400px] px-lg py-xl">
+    <div class="mb-lg">
+      <Breadcrumb items={breadcrumbItems} />
+    </div>
+
+    <header class="mb-4xl">
+      <p class="font-mono text-[11px] uppercase tracking-wider text-mute">
+        GasVsElectric Blog
+      </p>
+      <h1 class="mt-xs text-[32px] font-semibold leading-10 tracking-[-0.04em] text-ink text-balance md:text-5xl md:leading-none md:tracking-[-0.05em]">
+        Guides and analysis.
+      </h1>
+      <p class="mt-md max-w-[42rem] text-lg leading-7 text-body">
+        Real cost numbers, efficiency breakdowns, and tax credit details — no lorem ipsum, no filler. Written for people making actual purchase decisions.
+      </p>
+    </header>
+
+    {posts.length === 0 ? (
+      <p class="text-body">No posts yet — check back soon.</p>
+    ) : (
+      <ul
+        class="grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-3"
+        role="list"
+      >
+        {posts.map((post) => (
+          <li>
+            <BlogCard
+              title={post.data.title}
+              description={post.data.description}
+              slug={post.id}
+              date={post.data.publishDate}
+              applianceId={post.data.applianceId}
+            />
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</BaseLayout>

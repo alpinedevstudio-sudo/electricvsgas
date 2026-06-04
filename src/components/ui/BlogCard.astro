@@ -1,0 +1,81 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  slug: string;
+  date: Date;
+  applianceId?: string;
+}
+
+const { title, description, slug, date, applianceId } = Astro.props;
+
+const calculatorLabels: Record<string, string> = {
+  car: "EV Calculator",
+  furnace: "Furnace Calculator",
+  "water-heater": "Water Heater Calculator",
+  dryer: "Dryer Calculator",
+  stove: "Stove Calculator",
+  "pool-heater": "Pool Heater Calculator",
+  "lawn-mower": "Lawn Mower Calculator",
+};
+
+const formattedDate = date.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+---
+
+<article class="group flex flex-col rounded-md border border-hairline bg-canvas p-lg shadow-card transition-shadow hover:shadow-card-hover">
+  <header>
+    <time
+      datetime={date.toISOString()}
+      class="font-mono text-[11px] uppercase tracking-wider text-mute"
+    >
+      {formattedDate}
+    </time>
+
+    {applianceId && calculatorLabels[applianceId] && (
+      <span class="ml-sm inline-flex items-center rounded-full bg-canvas-soft px-xs py-[2px] text-[11px] font-medium text-body">
+        {calculatorLabels[applianceId]}
+      </span>
+    )}
+
+    <h2 class="mt-xs text-[17px] font-semibold leading-snug tracking-[-0.03em] text-ink text-balance">
+      <a
+        href={`/blog/${slug}/`}
+        class="transition-colors hover:text-body focus:outline-none focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-link focus-visible:outline-offset-2"
+      >
+        {title}
+      </a>
+    </h2>
+  </header>
+
+  <p class="mt-sm text-sm leading-relaxed text-body line-clamp-3">
+    {description}
+  </p>
+
+  <a
+    href={`/blog/${slug}/`}
+    class="mt-lg inline-flex items-center gap-xs self-start text-sm font-medium text-ink transition-colors hover:text-body focus:outline-none focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-link focus-visible:outline-offset-2"
+    aria-label={`Read: ${title}`}
+  >
+    Read article
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      class="transition-transform group-hover:translate-x-0.5"
+    >
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+      <polyline points="12 5 19 12 12 19"></polyline>
+    </svg>
+  </a>
+</article>

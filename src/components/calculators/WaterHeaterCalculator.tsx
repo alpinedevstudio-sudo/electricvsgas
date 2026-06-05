@@ -5,6 +5,7 @@ import ResultSummary from './ResultSummary';
 import CostChart from './CostChart';
 import ShareButton from './ShareButton';
 import StateRateSelector from './StateRateSelector';
+import SensitivityHeatmap from './SensitivityHeatmap';
 import { APPLIANCES } from '../../data/appliances';
 import type { EnergyPrices } from '../../data/types';
 
@@ -285,6 +286,28 @@ export default function WaterHeaterCalculator({
             />
           </div>
         </section>
+
+        {/* Sensitivity analysis */}
+        <SensitivityHeatmap
+          electricityRate={electricityKwh}
+          gasRate={gasTherm}
+          electricityUnit="/kWh"
+          gasUnit="/therm"
+          computeBreakEven={(elecRate, gasRate) => {
+            const BTUperDay = gallonsPerDay * 8.34 * 70;
+            const gasAnnual = ((BTUperDay * 365) / 0.67 / 100000) * gasRate;
+            const hpwhAnnual = ((BTUperDay * 365) / 3412 / 3.5) * elecRate;
+            const upfront = iraEnabled ? hpwhCost - iraRebate : hpwhCost;
+            let hpwhTotal = upfront;
+            let gasTotal = gasTankCost;
+            for (let y = 1; y <= 25; y++) {
+              hpwhTotal += hpwhAnnual * Math.pow(1 + electricityEscalation / 100, y - 1) + 30;
+              gasTotal += gasAnnual * Math.pow(1 + gasEscalation / 100, y - 1) + 75;
+              if (hpwhTotal <= gasTotal) return y;
+            }
+            return null;
+          }}
+        />
 
         <div className="flex justify-end">
           <ShareButton />

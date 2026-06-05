@@ -106,7 +106,7 @@ export default function CostChart({
   }, [years, gasData, electricData, gasLabel, electricLabel]);
 
   return (
-    <div className="flex flex-col gap-sm">
+    <div className="flex w-full flex-col gap-sm">
       {/* Custom HTML legend */}
       <div className="flex flex-wrap items-center gap-md" aria-hidden="true">
         <span className="flex items-center gap-xs text-sm text-body">
@@ -119,15 +119,21 @@ export default function CostChart({
         </span>
       </div>
 
-      {/* Chart wrapper fixed at 280px height */}
-      <div className="relative h-[280px] w-full">
+      {/* Chart wrapper — explicit height; w-full so Chart.js measures full clientWidth */}
+      <div className="h-[280px] w-full">
         <canvas
           ref={canvasRef}
           aria-label={ariaLabel}
+          style={{ display: 'block', width: '100%', height: '100%' }}
         >
           Bar chart comparing {electricLabel} and {gasLabel} annual costs. See surrounding text for data summary.
         </canvas>
       </div>
+
+      <p className="text-xs text-mute">
+        Each bar is the running total — purchase price plus all energy and maintenance costs
+        through that year. The lower bar is the better deal. Where they cross is the break-even point.
+      </p>
     </div>
   );
 }

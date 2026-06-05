@@ -4,6 +4,7 @@ import IRAToggle from './IRAToggle';
 import ResultSummary from './ResultSummary';
 import CostChart from './CostChart';
 import ShareButton from './ShareButton';
+import SensitivityHeatmap from './SensitivityHeatmap';
 import { APPLIANCES } from '../../data/appliances';
 import type { EnergyPrices } from '../../data/types';
 
@@ -307,6 +308,27 @@ export default function EvCarCalculator({
             />
           </div>
         </section>
+
+        {/* Sensitivity analysis */}
+        <SensitivityHeatmap
+          electricityRate={electricityKwh}
+          gasRate={gasPriceGallon}
+          electricityUnit="/kWh"
+          gasUnit="/gal"
+          computeBreakEven={(elecRate, gasRate) => {
+            const evAnnual = (annualMiles / evEfficiencyMilesPerKwh) * elecRate;
+            const iceAnnual = (annualMiles / iceEfficiencyMpg) * gasRate;
+            const evUpfront = iraEnabled ? evPrice - evFederalCredit : evPrice;
+            let evTotal = evUpfront;
+            let iceTotal = gasCarPrice;
+            for (let y = 1; y <= 25; y++) {
+              evTotal += evAnnual * Math.pow(1 + electricityEscalation / 100, y - 1) + evMaintenanceYear;
+              iceTotal += iceAnnual * Math.pow(1 + gasEscalation / 100, y - 1) + iceMaintenanceYear;
+              if (evTotal <= iceTotal) return y;
+            }
+            return null;
+          }}
+        />
 
         <div className="flex justify-end">
           <ShareButton />

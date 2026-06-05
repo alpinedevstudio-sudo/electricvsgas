@@ -5,6 +5,7 @@ import ResultSummary from './ResultSummary';
 import CostChart from './CostChart';
 import ShareButton from './ShareButton';
 import StateRateSelector from './StateRateSelector';
+import SensitivityHeatmap from './SensitivityHeatmap';
 import { APPLIANCES } from '../../data/appliances';
 import type { EnergyPrices } from '../../data/types';
 
@@ -423,6 +424,41 @@ export default function FurnaceCalculator({
             />
           </div>
         </section>
+
+        {/* Sensitivity analysis */}
+        <SensitivityHeatmap
+          electricityRate={electricityKwh}
+          gasRate={gasTherm}
+          electricityUnit="/kWh"
+          gasUnit="/therm"
+          computeBreakEven={(elecRate, gasRate) => {
+            const annualBtu = homeSqft * 35 * heatingHoursYear;
+            const gasHeatingCost = (annualBtu / gasFurnaceAFUE / 100000) * gasRate;
+            const hpHeatingCost = (annualBtu / 3412 / heatPumpCOP) * elecRate;
+            const upfrontHP = iraEnabled ? heatPumpInstall - iraCredit : heatPumpInstall;
+            let acAnnualCoolingCost = 0;
+            let hpAnnualCoolingCost = 0;
+            if (acAlsoReplacing) {
+              const coolingBTUPerHour = homeSqft * 20;
+              acAnnualCoolingCost =
+                ((coolingBTUPerHour * coolingHoursPerYear) / (acSEER * 1000)) * elecRate;
+              const hpCoolingSEER = Math.max(10, heatPumpCOP * 3.5);
+              hpAnnualCoolingCost =
+                ((coolingBTUPerHour * coolingHoursPerYear) / (hpCoolingSEER * 1000)) * elecRate;
+            }
+            const gasAnnual = gasHeatingCost + acAnnualCoolingCost;
+            const hpAnnual = hpHeatingCost + hpAnnualCoolingCost;
+            const gasUpfront = acAlsoReplacing ? gasFurnaceInstall + centralACCost : gasFurnaceInstall;
+            let hpTotal = upfrontHP;
+            let gasTotal = gasUpfront;
+            for (let y = 1; y <= 25; y++) {
+              hpTotal += hpAnnual * Math.pow(1 + electricityEscalation / 100, y - 1) + 200;
+              gasTotal += gasAnnual * Math.pow(1 + gasEscalation / 100, y - 1) + 350;
+              if (hpTotal <= gasTotal) return y;
+            }
+            return null;
+          }}
+        />
 
         <div className="flex justify-end">
           <ShareButton />

@@ -4,6 +4,7 @@ import ResultSummary from './ResultSummary';
 import CostChart from './CostChart';
 import ShareButton from './ShareButton';
 import StateRateSelector from './StateRateSelector';
+import SensitivityHeatmap from './SensitivityHeatmap';
 import { APPLIANCES } from '../../data/appliances';
 import type { EnergyPrices } from '../../data/types';
 
@@ -279,6 +280,30 @@ export default function PoolHeaterCalculator({
             />
           </div>
         </section>
+
+        {/* Sensitivity analysis */}
+        <SensitivityHeatmap
+          electricityRate={electricityKwh}
+          gasRate={gasTherm}
+          electricityUnit="/kWh"
+          gasUnit="/therm"
+          computeBreakEven={(elecRate, gasRate) => {
+            const tempDelta = Math.max(0, targetTempF - ambientTempF);
+            const totalSeasonBTU =
+              poolGallons * 8.34 * tempDelta +
+              poolGallons * 8.34 * tempDelta * 0.02 * seasonMonths * 30;
+            const gasAnnual = (totalSeasonBTU / 100000 / 0.83) * gasRate;
+            const hpAnnual = (totalSeasonBTU / 3412 / 5.0) * elecRate;
+            let hpTotal = electricHPCost;
+            let gasTotal = gasHeaterCost;
+            for (let y = 1; y <= 25; y++) {
+              hpTotal += hpAnnual * Math.pow(1 + electricityEscalation / 100, y - 1);
+              gasTotal += gasAnnual * Math.pow(1 + gasEscalation / 100, y - 1);
+              if (hpTotal <= gasTotal) return y;
+            }
+            return null;
+          }}
+        />
 
         <div className="flex justify-end">
           <ShareButton />

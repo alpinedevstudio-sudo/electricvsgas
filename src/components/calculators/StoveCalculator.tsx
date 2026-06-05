@@ -4,6 +4,7 @@ import ResultSummary from './ResultSummary';
 import CostChart from './CostChart';
 import ShareButton from './ShareButton';
 import StateRateSelector from './StateRateSelector';
+import SensitivityHeatmap from './SensitivityHeatmap';
 import { APPLIANCES } from '../../data/appliances';
 import type { EnergyPrices } from '../../data/types';
 
@@ -303,6 +304,28 @@ export default function StoveCalculator({
             />
           </div>
         </section>
+
+        {/* Sensitivity analysis */}
+        <SensitivityHeatmap
+          electricityRate={electricityKwh}
+          gasRate={gasTherm}
+          electricityUnit="/kWh"
+          gasUnit="/therm"
+          computeBreakEven={(elecRate, gasRate) => {
+            const gasAnnual =
+              cookingHoursDay * 365 * (7000 / 100000 / gasEfficiency) * gasRate;
+            const indAnnual =
+              cookingHoursDay * 365 * (7000 / 3412 / inductionEfficiency) * elecRate;
+            let indTotal = inductionCost;
+            let gasTotal = gasRangeCost;
+            for (let y = 1; y <= 25; y++) {
+              indTotal += indAnnual * Math.pow(1 + electricityEscalation / 100, y - 1);
+              gasTotal += gasAnnual * Math.pow(1 + gasEscalation / 100, y - 1);
+              if (indTotal <= gasTotal) return y;
+            }
+            return null;
+          }}
+        />
 
         <div className="flex justify-end">
           <ShareButton />

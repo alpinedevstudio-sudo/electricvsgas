@@ -3,6 +3,7 @@ import SliderInput from './SliderInput';
 import ResultSummary from './ResultSummary';
 import CostChart from './CostChart';
 import ShareButton from './ShareButton';
+import SensitivityHeatmap from './SensitivityHeatmap';
 import { APPLIANCES } from '../../data/appliances';
 import type { EnergyPrices } from '../../data/types';
 
@@ -422,6 +423,29 @@ export default function LawnCalculator({
             />
           </div>
         </section>
+
+        {/* Sensitivity analysis */}
+        <SensitivityHeatmap
+          electricityRate={electricityKwh}
+          gasRate={gasPriceGallon}
+          electricityUnit="/kWh"
+          gasUnit="/gal"
+          computeBreakEven={(elecRate, gasRate) => {
+            const elecSeason = mowsPerSeason * hoursPerMow * 2.0 * elecRate;
+            const gasSeason = mowsPerSeason * hoursPerMow * 0.5 * gasRate;
+            let elecTotal = electricMowerCost;
+            let gasTotal = gasMowerCost;
+            for (let y = 1; y <= 25; y++) {
+              elecTotal +=
+                elecSeason * Math.pow(1 + electricityEscalation / 100, y - 1) +
+                electricMaintenanceYear;
+              gasTotal +=
+                gasSeason * Math.pow(1 + gasEscalation / 100, y - 1) + gasMaintenanceYear;
+              if (elecTotal <= gasTotal) return y;
+            }
+            return null;
+          }}
+        />
 
         <div className="flex justify-end">
           <ShareButton />

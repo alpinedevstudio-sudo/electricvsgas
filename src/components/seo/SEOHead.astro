@@ -9,7 +9,7 @@ interface Props {
 
 const { title, description, canonicalURL, ogImage, type = "website" } = Astro.props;
 const canonical = String(canonicalURL);
-const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://gasvselectric.com";
+const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://electricvsgas.com";
 const ogImageURL = ogImage
   ? new URL(ogImage, siteOrigin).href
   : `${siteOrigin}/og-default.jpg`;

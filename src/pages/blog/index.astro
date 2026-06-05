@@ -4,7 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import BlogCard from "../../components/ui/BlogCard.astro";
 import Breadcrumb from "../../components/ui/Breadcrumb.astro";
 
-const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://gasvselectric.com";
+const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://electricvsgas.com";
 const canonicalURL = `${siteOrigin}/blog/`;
 
 const posts = (await getCollection("blog")).sort(

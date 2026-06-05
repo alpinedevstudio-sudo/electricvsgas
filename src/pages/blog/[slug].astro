@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 
-const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://gasvselectric.com";
+const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://electricvsgas.com";
 const canonicalURL = `${siteOrigin}/blog/${post.id}/`;
 
 const formattedDate = post.data.publishDate.toLocaleDateString("en-US", {

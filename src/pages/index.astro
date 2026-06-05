@@ -8,19 +8,19 @@ import { APPLIANCES } from "../data/appliances";
 const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://electricvsgas.com";
 const canonicalURL = `${siteOrigin}/`;
 
-const siteTitle = "GasVsElectric — Electric vs Gas Appliance Cost Calculators";
+const siteTitle = "ElectricVsGas — Electric vs Gas Appliance Cost Calculators";
 const siteDescription =
   "Free calculators comparing electric vs. gas appliance costs. EV vs gas car, heat pump vs furnace, induction vs gas stove, and more. Based on 2024 EIA data.";
 
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "GasVsElectric",
+  name: "ElectricVsGas",
   url: siteOrigin,
   description: siteDescription,
   publisher: {
     "@type": "Organization",
-    name: "GasVsElectric",
+    name: "ElectricVsGas",
     url: siteOrigin,
   },
 };
@@ -161,7 +161,7 @@ const steps = [
           especially as electricity rates stay flat while gas prices spike.
         </p>
         <p class="mb-xl text-base leading-6 text-body">
-          GasVsElectric uses real 2024 EIA utility rate data for all 50 states
+          ElectricVsGas uses real 2024 EIA utility rate data for all 50 states
           and DC. Every calculator lets you override the defaults with your
           actual bill numbers so the comparison reflects your home, not a
           national average.

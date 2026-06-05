@@ -40,7 +40,7 @@ const articleSchema = {
   },
   publisher: {
     "@type": "Organization",
-    name: "GasVsElectric",
+    name: "ElectricVsGas",
     url: siteOrigin,
   },
   url: canonicalURL,
@@ -98,7 +98,7 @@ const calculator = post.data.applianceId ? calculatorMap[post.data.applianceId] 
 ---
 
 <BaseLayout
-  title={`${post.data.title} | GasVsElectric`}
+  title={`${post.data.title} | ElectricVsGas`}
   description={post.data.description}
   canonicalURL={canonicalURL}
   type="article"

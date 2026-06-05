@@ -3,7 +3,9 @@ import SliderInput from './SliderInput';
 import ResultSummary from './ResultSummary';
 import CostChart from './CostChart';
 import ShareButton from './ShareButton';
+import StateRateSelector from './StateRateSelector';
 import { APPLIANCES } from '../../data/appliances';
+import type { EnergyPrices } from '../../data/types';
 
 const pool = APPLIANCES.find((a) => a.id === 'pool-heater')!;
 
@@ -31,15 +33,24 @@ function fmtFixed(decimals: number) {
 
 const YEARS = Array.from({ length: 10 }, (_, i) => i + 1);
 
-export default function PoolHeaterCalculator() {
+export default function PoolHeaterCalculator({
+  energyPrices,
+  dataPeriod,
+}: {
+  energyPrices: EnergyPrices[];
+  dataPeriod: string;
+}) {
   const [electricHPCost, setElectricHPCost] = useState(def('electricHPCost'));
   const [gasHeaterCost, setGasHeaterCost] = useState(def('gasHeaterCost'));
   const [poolGallons, setPoolGallons] = useState(def('poolGallons'));
   const [seasonMonths, setSeasonMonths] = useState(def('seasonMonths'));
   const [targetTempF, setTargetTempF] = useState(def('targetTempF'));
   const [ambientTempF, setAmbientTempF] = useState(def('ambientTempF'));
-  const [electricityKwh, setElectricityKwh] = useState(def('electricityKwh'));
-  const [gasTherm, setGasTherm] = useState(def('gasTherm'));
+  const usAvg = energyPrices.find((p) => p.code === 'US')!;
+  const [electricityKwh, setElectricityKwh] = useState(usAvg.electricityKwh);
+  const [gasTherm, setGasTherm] = useState(usAvg.gasTherm);
+  const [electricityEscalation, setElectricityEscalation] = useState(3.0);
+  const [gasEscalation, setGasEscalation] = useState(2.5);
 
   const {
     hpSeasonCost,
@@ -58,9 +69,13 @@ export default function PoolHeaterCalculator() {
 
     const hpCum: number[] = [];
     const gasCum: number[] = [];
+    let hpTotal = electricHPCost;
+    let gasTotal = gasHeaterCost;
     for (let y = 1; y <= 10; y++) {
-      hpCum.push(electricHPCost + hpSeasonCost * y);
-      gasCum.push(gasHeaterCost + gasSeasonCost * y);
+      hpTotal += hpSeasonCost * Math.pow(1 + electricityEscalation / 100, y - 1);
+      gasTotal += gasSeasonCost * Math.pow(1 + gasEscalation / 100, y - 1);
+      hpCum.push(hpTotal);
+      gasCum.push(gasTotal);
     }
 
     let breakEven: number | null = null;
@@ -72,7 +87,7 @@ export default function PoolHeaterCalculator() {
     }
 
     return { hpSeasonCost, gasSeasonCost, hpCumulative: hpCum, gasCumulative: gasCum, breakEvenYear: breakEven };
-  }, [electricHPCost, gasHeaterCost, poolGallons, seasonMonths, targetTempF, ambientTempF, electricityKwh, gasTherm]);
+  }, [electricHPCost, gasHeaterCost, poolGallons, seasonMonths, targetTempF, ambientTempF, electricityKwh, gasTherm, electricityEscalation, gasEscalation]);
 
   const isHPCheaperSeason = hpSeasonCost <= gasSeasonCost;
 
@@ -154,22 +169,20 @@ export default function PoolHeaterCalculator() {
         >
           Energy rates
         </h2>
-        <div className="flex flex-col gap-lg rounded-md border border-hairline bg-canvas p-lg shadow-card">
-          <div className="grid grid-cols-1 gap-lg sm:grid-cols-2">
-            <SliderInput
-              {...inp('electricityKwh')}
-              value={electricityKwh}
-              onChange={setElectricityKwh}
-              formatValue={(n) => `$${fmtFixed(2)(n)}/kWh`}
-            />
-            <SliderInput
-              {...inp('gasTherm')}
-              value={gasTherm}
-              onChange={setGasTherm}
-              formatValue={(n) => `$${fmtFixed(2)(n)}/therm`}
-            />
-          </div>
-        </div>
+        <StateRateSelector
+          energyPrices={energyPrices}
+          dataPeriod={dataPeriod}
+          electricityKwh={electricityKwh}
+          gasTherm={gasTherm}
+          onElectricityChange={setElectricityKwh}
+          onGasChange={setGasTherm}
+          electricitySliderProps={inp('electricityKwh')}
+          gasSliderProps={inp('gasTherm')}
+          electricityEscalation={electricityEscalation}
+          gasEscalation={gasEscalation}
+          onElectricityEscalationChange={setElectricityEscalation}
+          onGasEscalationChange={setGasEscalation}
+        />
       </section>
 
       {/* ── Results ── */}
@@ -244,6 +257,7 @@ export default function PoolHeaterCalculator() {
             breakEvenYears={breakEvenYear}
             gasLabel={pool.gasLabel}
             electricLabel={pool.electricLabel}
+            factors={['Equipment purchase price', 'Annual energy cost']}
           />
         </section>
 

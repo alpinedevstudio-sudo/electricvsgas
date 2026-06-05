@@ -48,6 +48,8 @@ export default function LawnCalculator({
   const [gasPriceGallon, setGasPriceGallon] = useState(def('gasPriceGallon'));
   const [electricMaintenanceYear, setElectricMaintenanceYear] = useState(def('electricMaintenanceYear'));
   const [gasMaintenanceYear, setGasMaintenanceYear] = useState(def('gasMaintenanceYear'));
+  const [electricityEscalation, setElectricityEscalation] = useState(3.0);
+  const [gasEscalation, setGasEscalation] = useState(2.5);
   const [selectedState, setSelectedState] = useState('');
 
   const stateOptions = energyPrices.filter((p) => p.code !== 'US');
@@ -78,9 +80,13 @@ export default function LawnCalculator({
 
     const elecCum: number[] = [];
     const gasCum: number[] = [];
+    let elecTotal = electricMowerCost;
+    let gasTotal = gasMowerCost;
     for (let y = 1; y <= 10; y++) {
-      elecCum.push(electricMowerCost + electricAnnualTotal * y);
-      gasCum.push(gasMowerCost + gasAnnualTotal * y);
+      elecTotal += electricSeasonCost * Math.pow(1 + electricityEscalation / 100, y - 1) + electricMaintenanceYear;
+      gasTotal += gasSeasonCost * Math.pow(1 + gasEscalation / 100, y - 1) + gasMaintenanceYear;
+      elecCum.push(elecTotal);
+      gasCum.push(gasTotal);
     }
 
     let breakEven: number | null = null;
@@ -100,7 +106,7 @@ export default function LawnCalculator({
       gasCumulative: gasCum,
       breakEvenYear: breakEven,
     };
-  }, [electricMowerCost, gasMowerCost, mowsPerSeason, hoursPerMow, electricityKwh, gasPriceGallon, electricMaintenanceYear, gasMaintenanceYear]);
+  }, [electricMowerCost, gasMowerCost, mowsPerSeason, hoursPerMow, electricityKwh, gasPriceGallon, electricMaintenanceYear, gasMaintenanceYear, electricityEscalation, gasEscalation]);
 
   const isElectricCheaperSeason = electricSeasonCost <= gasSeasonCost;
   const maintenanceSavings = Math.max(0, gasMaintenanceYear - electricMaintenanceYear);
@@ -203,13 +209,43 @@ export default function LawnCalculator({
               {stateAvg && electricityKwh === stateAvg.electricityKwh && (
                 <span className="text-xs font-medium text-cyan-deep">EIA {dataPeriod} avg ✓</span>
               )}
+              <SliderInput
+                id="electricityEscalation"
+                label="Electricity Rate Increase"
+                min={0}
+                max={10}
+                step={0.1}
+                unit="%/yr"
+                value={electricityEscalation}
+                onChange={setElectricityEscalation}
+                formatValue={(n) => `${n.toFixed(1)}%/yr`}
+              />
+              <p className="text-xs text-mute">
+                {`At ${electricityEscalation.toFixed(1)}%/yr, your rate reaches $${(electricityKwh * Math.pow(1 + electricityEscalation / 100, 9)).toFixed(3)}/kWh by year 10`}
+              </p>
             </div>
-            <SliderInput
-              {...inp('gasPriceGallon')}
-              value={gasPriceGallon}
-              onChange={setGasPriceGallon}
-              formatValue={(n) => `$${fmtFixed(2)(n)}/gal`}
-            />
+            <div className="flex flex-col gap-xs">
+              <SliderInput
+                {...inp('gasPriceGallon')}
+                value={gasPriceGallon}
+                onChange={setGasPriceGallon}
+                formatValue={(n) => `$${fmtFixed(2)(n)}/gal`}
+              />
+              <SliderInput
+                id="gasEscalation"
+                label="Gas Price Increase"
+                min={0}
+                max={10}
+                step={0.1}
+                unit="%/yr"
+                value={gasEscalation}
+                onChange={setGasEscalation}
+                formatValue={(n) => `${n.toFixed(1)}%/yr`}
+              />
+              <p className="text-xs text-mute">
+                {`At ${gasEscalation.toFixed(1)}%/yr, your gas price reaches $${(gasPriceGallon * Math.pow(1 + gasEscalation / 100, 9)).toFixed(2)}/gal by year 10`}
+              </p>
+            </div>
           </div>
           <p className="text-xs text-mute">
             Electricity rate from EIA residential averages ({dataPeriod}). Adjust to match your actual bill.

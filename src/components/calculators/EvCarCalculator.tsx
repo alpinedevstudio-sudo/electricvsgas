@@ -54,6 +54,8 @@ export default function EvCarCalculator({
   const [iceMaintenanceYear, setIceMaintenanceYear] = useState(def('iceMaintenanceYear'));
   const [evFederalCredit, setEvFederalCredit] = useState(def('evFederalCredit'));
   const [iraEnabled, setIraEnabled] = useState(true);
+  const [electricityEscalation, setElectricityEscalation] = useState(3.0);
+  const [gasEscalation, setGasEscalation] = useState(2.5);
   const [selectedState, setSelectedState] = useState('');
 
   const stateOptions = energyPrices.filter((p) => p.code !== 'US');
@@ -74,9 +76,13 @@ export default function EvCarCalculator({
 
     const evCum: number[] = [];
     const iceCum: number[] = [];
+    let evTotal = evUpfront;
+    let iceTotal = gasCarPrice;
     for (let y = 1; y <= 10; y++) {
-      evCum.push(evUpfront + (evAnnualFuelCost + evMaintenanceYear) * y);
-      iceCum.push(gasCarPrice + (iceAnnualFuelCost + iceMaintenanceYear) * y);
+      evTotal += evAnnualFuelCost * Math.pow(1 + electricityEscalation / 100, y - 1) + evMaintenanceYear;
+      iceTotal += iceAnnualFuelCost * Math.pow(1 + gasEscalation / 100, y - 1) + iceMaintenanceYear;
+      evCum.push(evTotal);
+      iceCum.push(iceTotal);
     }
 
     let breakEven: number | null = null;
@@ -100,6 +106,8 @@ export default function EvCarCalculator({
     iceMaintenanceYear,
     evFederalCredit,
     iraEnabled,
+    electricityEscalation,
+    gasEscalation,
   ]);
 
   return (
@@ -195,13 +203,43 @@ export default function EvCarCalculator({
               {stateAvg && electricityKwh === stateAvg.electricityKwh && (
                 <span className="text-xs font-medium text-cyan-deep">EIA {dataPeriod} avg ✓</span>
               )}
+              <SliderInput
+                id="electricityEscalation"
+                label="Electricity Rate Increase"
+                min={0}
+                max={10}
+                step={0.1}
+                unit="%/yr"
+                value={electricityEscalation}
+                onChange={setElectricityEscalation}
+                formatValue={(n) => `${n.toFixed(1)}%/yr`}
+              />
+              <p className="text-xs text-mute">
+                {`At ${electricityEscalation.toFixed(1)}%/yr, your rate reaches $${(electricityKwh * Math.pow(1 + electricityEscalation / 100, 9)).toFixed(3)}/kWh by year 10`}
+              </p>
             </div>
-            <SliderInput
-              {...inp('gasPriceGallon')}
-              value={gasPriceGallon}
-              onChange={setGasPriceGallon}
-              formatValue={(n) => `$${fmtFixed(2)(n)}/gal`}
-            />
+            <div className="flex flex-col gap-xs">
+              <SliderInput
+                {...inp('gasPriceGallon')}
+                value={gasPriceGallon}
+                onChange={setGasPriceGallon}
+                formatValue={(n) => `$${fmtFixed(2)(n)}/gal`}
+              />
+              <SliderInput
+                id="gasEscalation"
+                label="Gas Price Increase"
+                min={0}
+                max={10}
+                step={0.1}
+                unit="%/yr"
+                value={gasEscalation}
+                onChange={setGasEscalation}
+                formatValue={(n) => `${n.toFixed(1)}%/yr`}
+              />
+              <p className="text-xs text-mute">
+                {`At ${gasEscalation.toFixed(1)}%/yr, your gas price reaches $${(gasPriceGallon * Math.pow(1 + gasEscalation / 100, 9)).toFixed(2)}/gal by year 10`}
+              </p>
+            </div>
             <SliderInput
               {...inp('evEfficiencyMilesPerKwh')}
               value={evEfficiencyMilesPerKwh}

@@ -52,6 +52,8 @@ export default function FurnaceCalculator({
   const [gasFurnaceAFUE, setGasFurnaceAFUE] = useState(def('gasFurnaceAFUE'));
   const [iraCredit, setIraCredit] = useState(def('iraCredit'));
   const [iraEnabled, setIraEnabled] = useState(true);
+  const [electricityEscalation, setElectricityEscalation] = useState(3.0);
+  const [gasEscalation, setGasEscalation] = useState(2.5);
 
   const { hpCumulative, gasCumulative, breakEvenYear, gasAnnualCost, hpAnnualCost, co2SavedLbs } =
     useMemo(() => {
@@ -62,9 +64,13 @@ export default function FurnaceCalculator({
 
       const hpCum: number[] = [];
       const gasCum: number[] = [];
+      let hpTotal = upfrontHP;
+      let gasTotal = gasFurnaceInstall;
       for (let y = 1; y <= 10; y++) {
-        hpCum.push(upfrontHP + (hpAnnualCost + 200) * y);
-        gasCum.push(gasFurnaceInstall + (gasAnnualCost + 350) * y);
+        hpTotal += hpAnnualCost * Math.pow(1 + electricityEscalation / 100, y - 1) + 200;
+        gasTotal += gasAnnualCost * Math.pow(1 + gasEscalation / 100, y - 1) + 350;
+        hpCum.push(hpTotal);
+        gasCum.push(gasTotal);
       }
 
       let breakEven: number | null = null;
@@ -97,6 +103,8 @@ export default function FurnaceCalculator({
       gasFurnaceAFUE,
       iraCredit,
       iraEnabled,
+      electricityEscalation,
+      gasEscalation,
     ]);
 
   return (
@@ -192,6 +200,10 @@ export default function FurnaceCalculator({
           onGasChange={setGasTherm}
           electricitySliderProps={inp('electricityKwh')}
           gasSliderProps={inp('gasTherm')}
+          electricityEscalation={electricityEscalation}
+          gasEscalation={gasEscalation}
+          onElectricityEscalationChange={setElectricityEscalation}
+          onGasEscalationChange={setGasEscalation}
         />
       </section>
 

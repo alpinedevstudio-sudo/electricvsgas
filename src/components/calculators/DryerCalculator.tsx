@@ -3,7 +3,9 @@ import SliderInput from './SliderInput';
 import ResultSummary from './ResultSummary';
 import CostChart from './CostChart';
 import ShareButton from './ShareButton';
+import StateRateSelector from './StateRateSelector';
 import { APPLIANCES } from '../../data/appliances';
+import type { EnergyPrices } from '../../data/types';
 
 const dryer = APPLIANCES.find((a) => a.id === 'dryer')!;
 
@@ -38,12 +40,21 @@ function fmtFixed(decimals: number) {
 
 const YEARS = Array.from({ length: 10 }, (_, i) => i + 1);
 
-export default function DryerCalculator() {
+export default function DryerCalculator({
+  energyPrices,
+  dataPeriod,
+}: {
+  energyPrices: EnergyPrices[];
+  dataPeriod: string;
+}) {
   const [electricDryerCost, setElectricDryerCost] = useState(def('electricDryerCost'));
   const [gasDryerCost, setGasDryerCost] = useState(def('gasDryerCost'));
   const [loadsPerWeek, setLoadsPerWeek] = useState(def('loadsPerWeek'));
-  const [electricityKwh, setElectricityKwh] = useState(def('electricityKwh'));
-  const [gasTherm, setGasTherm] = useState(def('gasTherm'));
+  const usAvg = energyPrices.find((p) => p.code === 'US')!;
+  const [electricityKwh, setElectricityKwh] = useState(usAvg.electricityKwh);
+  const [gasTherm, setGasTherm] = useState(usAvg.gasTherm);
+  const [electricityEscalation, setElectricityEscalation] = useState(3.0);
+  const [gasEscalation, setGasEscalation] = useState(2.5);
 
   const {
     electricAnnualCost,
@@ -62,9 +73,13 @@ export default function DryerCalculator() {
 
     const elecCum: number[] = [];
     const gasCum: number[] = [];
+    let elecTotal = electricDryerCost;
+    let gasTotal = gasDryerCost;
     for (let y = 1; y <= 10; y++) {
-      elecCum.push(electricDryerCost + electricAnnualCost * y);
-      gasCum.push(gasDryerCost + gasAnnualCost * y);
+      elecTotal += electricAnnualCost * Math.pow(1 + electricityEscalation / 100, y - 1);
+      gasTotal += gasAnnualCost * Math.pow(1 + gasEscalation / 100, y - 1);
+      elecCum.push(elecTotal);
+      gasCum.push(gasTotal);
     }
 
     let breakEven: number | null = null;
@@ -84,7 +99,7 @@ export default function DryerCalculator() {
       gasCumulative: gasCum,
       breakEvenYear: breakEven,
     };
-  }, [electricDryerCost, gasDryerCost, loadsPerWeek, electricityKwh, gasTherm]);
+  }, [electricDryerCost, gasDryerCost, loadsPerWeek, electricityKwh, gasTherm, electricityEscalation, gasEscalation]);
 
   const isElectricCheaperPerLoad = electricCostPerLoad <= gasCostPerLoad;
 
@@ -146,22 +161,20 @@ export default function DryerCalculator() {
         >
           Energy rates
         </h2>
-        <div className="flex flex-col gap-lg rounded-md border border-hairline bg-canvas p-lg shadow-card">
-          <div className="grid grid-cols-1 gap-lg sm:grid-cols-2">
-            <SliderInput
-              {...inp('electricityKwh')}
-              value={electricityKwh}
-              onChange={setElectricityKwh}
-              formatValue={(n) => `$${fmtFixed(2)(n)}/kWh`}
-            />
-            <SliderInput
-              {...inp('gasTherm')}
-              value={gasTherm}
-              onChange={setGasTherm}
-              formatValue={(n) => `$${fmtFixed(2)(n)}/therm`}
-            />
-          </div>
-        </div>
+        <StateRateSelector
+          energyPrices={energyPrices}
+          dataPeriod={dataPeriod}
+          electricityKwh={electricityKwh}
+          gasTherm={gasTherm}
+          onElectricityChange={setElectricityKwh}
+          onGasChange={setGasTherm}
+          electricitySliderProps={inp('electricityKwh')}
+          gasSliderProps={inp('gasTherm')}
+          electricityEscalation={electricityEscalation}
+          gasEscalation={gasEscalation}
+          onElectricityEscalationChange={setElectricityEscalation}
+          onGasEscalationChange={setGasEscalation}
+        />
       </section>
 
       {/* ── Results ── */}
@@ -270,6 +283,7 @@ export default function DryerCalculator() {
             breakEvenYears={breakEvenYear}
             gasLabel={dryer.gasLabel}
             electricLabel={dryer.electricLabel}
+            factors={['Appliance purchase price', 'Annual energy cost']}
           />
         </section>
 

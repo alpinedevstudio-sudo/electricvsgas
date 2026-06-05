@@ -50,6 +50,8 @@ export default function WaterHeaterCalculator({
   const [gasTherm, setGasTherm] = useState(usAvg.gasTherm);
   const [iraRebate, setIraRebate] = useState(def('iraRebate'));
   const [iraEnabled, setIraEnabled] = useState(true);
+  const [electricityEscalation, setElectricityEscalation] = useState(3.0);
+  const [gasEscalation, setGasEscalation] = useState(2.5);
 
   function handleHouseholdSize(size: number) {
     setHouseholdSize(size);
@@ -65,9 +67,13 @@ export default function WaterHeaterCalculator({
 
       const hpwhCum: number[] = [];
       const gasCum: number[] = [];
+      let hpwhTotal = upfrontHPWH;
+      let gasTotal = gasTankCost;
       for (let y = 1; y <= 10; y++) {
-        hpwhCum.push(upfrontHPWH + (hpwhAnnualCost + 30) * y);
-        gasCum.push(gasTankCost + (gasAnnualCost + 75) * y);
+        hpwhTotal += hpwhAnnualCost * Math.pow(1 + electricityEscalation / 100, y - 1) + 30;
+        gasTotal += gasAnnualCost * Math.pow(1 + gasEscalation / 100, y - 1) + 75;
+        hpwhCum.push(hpwhTotal);
+        gasCum.push(gasTotal);
       }
 
       let breakEven: number | null = null;
@@ -85,7 +91,7 @@ export default function WaterHeaterCalculator({
         gasAnnualCost,
         hpwhAnnualCost,
       };
-    }, [hpwhCost, gasTankCost, gallonsPerDay, electricityKwh, gasTherm, iraRebate, iraEnabled]);
+    }, [hpwhCost, gasTankCost, gallonsPerDay, electricityKwh, gasTherm, iraRebate, iraEnabled, electricityEscalation, gasEscalation]);
 
   const monthlySavings = (gasAnnualCost - hpwhAnnualCost) / 12;
 
@@ -169,6 +175,10 @@ export default function WaterHeaterCalculator({
           onGasChange={setGasTherm}
           electricitySliderProps={inp('electricityKwh')}
           gasSliderProps={inp('gasTherm')}
+          electricityEscalation={electricityEscalation}
+          gasEscalation={gasEscalation}
+          onElectricityEscalationChange={setElectricityEscalation}
+          onGasEscalationChange={setGasEscalation}
         />
       </section>
 

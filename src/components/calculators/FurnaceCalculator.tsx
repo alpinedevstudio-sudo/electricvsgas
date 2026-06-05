@@ -55,17 +55,37 @@ export default function FurnaceCalculator({
   const [electricityEscalation, setElectricityEscalation] = useState(3.0);
   const [gasEscalation, setGasEscalation] = useState(2.5);
 
+  // Cooling integration
+  const [acAlsoReplacing, setAcAlsoReplacing] = useState(false);
+  const [centralACCost, setCentralACCost] = useState(4500);
+  const [coolingHoursPerYear, setCoolingHoursPerYear] = useState(800);
+  const [acSEER, setAcSEER] = useState(16);
+
   const { hpCumulative, gasCumulative, breakEvenYear, gasAnnualCost, hpAnnualCost, co2SavedLbs } =
     useMemo(() => {
       const annualBtu = homeSqft * 35 * heatingHoursYear;
-      const gasAnnualCost = (annualBtu / gasFurnaceAFUE / 100000) * gasTherm;
-      const hpAnnualCost = (annualBtu / 3412 / heatPumpCOP) * electricityKwh;
+      const gasHeatingCost = (annualBtu / gasFurnaceAFUE / 100000) * gasTherm;
+      const hpHeatingCost = (annualBtu / 3412 / heatPumpCOP) * electricityKwh;
       const upfrontHP = iraEnabled ? heatPumpInstall - iraCredit : heatPumpInstall;
+
+      let acAnnualCoolingCost = 0;
+      let hpAnnualCoolingCost = 0;
+      if (acAlsoReplacing) {
+        const coolingBTUPerHour = homeSqft * 20;
+        acAnnualCoolingCost = (coolingBTUPerHour * coolingHoursPerYear) / (acSEER * 1000) * electricityKwh;
+        const hpCoolingSEER = Math.max(10, heatPumpCOP * 3.5);
+        hpAnnualCoolingCost = (coolingBTUPerHour * coolingHoursPerYear) / (hpCoolingSEER * 1000) * electricityKwh;
+      }
+
+      const gasAnnualCost = gasHeatingCost + acAnnualCoolingCost;
+      const hpAnnualCost = hpHeatingCost + hpAnnualCoolingCost;
+
+      const gasUpfront = acAlsoReplacing ? gasFurnaceInstall + centralACCost : gasFurnaceInstall;
 
       const hpCum: number[] = [];
       const gasCum: number[] = [];
       let hpTotal = upfrontHP;
-      let gasTotal = gasFurnaceInstall;
+      let gasTotal = gasUpfront;
       for (let y = 1; y <= 10; y++) {
         hpTotal += hpAnnualCost * Math.pow(1 + electricityEscalation / 100, y - 1) + 200;
         gasTotal += gasAnnualCost * Math.pow(1 + gasEscalation / 100, y - 1) + 350;
@@ -82,7 +102,7 @@ export default function FurnaceCalculator({
       }
 
       const co2SavedLbs =
-        (gasAnnualCost / gasTherm) * 11.7 - (hpAnnualCost / electricityKwh) * 0.92;
+        (gasHeatingCost / gasTherm) * 11.7 - (hpHeatingCost / electricityKwh) * 0.92;
 
       return {
         hpCumulative: hpCum,
@@ -105,6 +125,10 @@ export default function FurnaceCalculator({
       iraEnabled,
       electricityEscalation,
       gasEscalation,
+      acAlsoReplacing,
+      centralACCost,
+      coolingHoursPerYear,
+      acSEER,
     ]);
 
   return (
@@ -217,6 +241,75 @@ export default function FurnaceCalculator({
         />
       )}
 
+      {/* ── AC also replacing toggle ── */}
+      <label className="flex cursor-pointer items-center gap-sm rounded-md border border-hairline bg-canvas p-md transition-colors hover:bg-canvas-soft">
+        <span className="relative inline-block h-6 w-11 shrink-0">
+          <input
+            type="checkbox"
+            className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            checked={acAlsoReplacing}
+            onChange={(e) => setAcAlsoReplacing(e.target.checked)}
+          />
+          <span className="pointer-events-none absolute inset-0 rounded-full bg-hairline transition-colors peer-checked:bg-cyan peer-focus-visible:ring-2 peer-focus-visible:ring-cyan peer-focus-visible:ring-offset-2" />
+          <span className="pointer-events-none absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-canvas shadow-sm transition-transform peer-checked:translate-x-5" />
+        </span>
+        <span className="text-sm text-ink">
+          My AC also needs replacing <span className="text-mute">(most common scenario)</span>
+        </span>
+      </label>
+
+      {/* ── Cooling inputs ── */}
+      {acAlsoReplacing && (
+        <section aria-labelledby="cooling-heading">
+          <h2
+            id="cooling-heading"
+            className="mb-lg text-xl font-semibold tracking-[-0.04em] text-ink text-balance"
+          >
+            Cooling
+          </h2>
+          <div className="flex flex-col gap-lg rounded-md border border-hairline bg-canvas p-lg shadow-card">
+            <div className="grid grid-cols-1 gap-lg sm:grid-cols-2">
+              <SliderInput
+                id="centralACCost"
+                label="Central AC replacement cost"
+                unit="$"
+                helpText="Average installed cost for a new central AC unit"
+                min={2000}
+                max={10000}
+                step={250}
+                value={centralACCost}
+                onChange={setCentralACCost}
+                formatValue={(n) => fmtUSD.format(n)}
+              />
+              <SliderInput
+                id="coolingHoursPerYear"
+                label="Cooling hours/year"
+                unit="hrs/yr"
+                helpText="Hot climates (TX, FL, AZ): ~1,200–2,000 hrs. Mild climates (PNW, NE): ~300–600 hrs."
+                min={200}
+                max={2000}
+                step={100}
+                value={coolingHoursPerYear}
+                onChange={setCoolingHoursPerYear}
+                formatValue={(n) => `${n.toLocaleString('en-US')} hrs/yr`}
+              />
+            </div>
+            <SliderInput
+              id="acSEER"
+              label="Replacement AC SEER rating"
+              unit="SEER"
+              helpText="Federal minimum is 14–15 SEER2 depending on region. High-efficiency: 18–22 SEER."
+              min={13}
+              max={25}
+              step={1}
+              value={acSEER}
+              onChange={setAcSEER}
+              formatValue={(n) => `${n} SEER`}
+            />
+          </div>
+        </section>
+      )}
+
       {/* ── Results (aria-live region) ── */}
       <div aria-live="polite" className="flex flex-col gap-xl">
         {/* Annual operating costs + CO₂ */}
@@ -235,16 +328,20 @@ export default function FurnaceCalculator({
               <p className="num text-2xl font-semibold tabular-nums text-ink">
                 {fmtUSD.format(hpAnnualCost)}
               </p>
-              <p className="mt-xs text-xs text-body">per year to run</p>
+              <p className="mt-xs text-xs text-body">
+                {acAlsoReplacing ? 'heating + cooling per year' : 'per year to run'}
+              </p>
             </div>
             <div className="rounded-md border border-hairline bg-canvas p-lg shadow-card">
               <p className="mb-sm text-xs font-medium uppercase tracking-wide text-mute">
-                Gas furnace annual cost
+                {acAlsoReplacing ? 'Furnace + AC annual cost' : 'Gas furnace annual cost'}
               </p>
               <p className="num text-2xl font-semibold tabular-nums text-ink">
                 {fmtUSD.format(gasAnnualCost)}
               </p>
-              <p className="mt-xs text-xs text-body">per year to run</p>
+              <p className="mt-xs text-xs text-body">
+                {acAlsoReplacing ? 'heating + cooling per year' : 'per year to run'}
+              </p>
             </div>
             <div
               className={[
@@ -273,6 +370,20 @@ export default function FurnaceCalculator({
             </div>
           </div>
         </section>
+
+        {/* AC scenario callout */}
+        {acAlsoReplacing && (
+          <div className="rounded-md border border-cyan bg-cyan-soft p-lg text-sm text-body">
+            <p className="font-medium text-ink">
+              You're comparing Heat Pump vs Furnace + AC.
+            </p>
+            <p className="mt-xs leading-relaxed">
+              The AC replacement cost ({fmtUSD.format(centralACCost)}) is added to the gas furnace
+              scenario since you'd need a separate unit. The heat pump handles both heating and
+              cooling, so no separate AC is needed.
+            </p>
+          </div>
+        )}
 
         {/* Total cost of ownership */}
         <section aria-labelledby="results-heading">

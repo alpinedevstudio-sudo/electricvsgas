@@ -44,6 +44,12 @@ const { prices: energyPrices, period: dataPeriod } = await fetchEnergyPrices(imp
         expired for installations after December 31, 2025. State and utility rebates may still
         apply — check your state energy office for current programs.
       </p>
+      <p class="mt-sm leading-relaxed">
+        When <strong class="font-medium text-ink">"AC also needs replacing"</strong> is enabled, a
+        separate central AC installation cost is added to the gas furnace scenario. Cooling costs
+        are calculated at 20 BTU/sq ft/hr load. Heat pump cooling efficiency is approximated as
+        COP &times; 3.5 SEER.
+      </p>
     </section>
   </Fragment>
 

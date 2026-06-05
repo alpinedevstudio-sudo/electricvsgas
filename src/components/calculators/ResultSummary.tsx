@@ -6,6 +6,7 @@ interface ResultSummaryProps {
   breakEvenYears: number | null;
   gasLabel: string;
   electricLabel: string;
+  factors?: string[];
 }
 
 const fmt = new Intl.NumberFormat('en-US', {
@@ -66,6 +67,7 @@ export default function ResultSummary({
   breakEvenYears,
   gasLabel,
   electricLabel,
+  factors,
 }: ResultSummaryProps) {
   const tenYearSavings = Math.abs(tenYearGas - tenYearElectric);
   const isElectricCheaperLong = tenYearElectric <= tenYearGas;
@@ -127,6 +129,21 @@ export default function ResultSummary({
           </p>
         )}
       </div>
+
+      {/* Factors considered */}
+      {factors && factors.length > 0 && (
+        <div className="flex flex-wrap items-center gap-xs">
+          <span className="text-xs text-mute">Factors included:</span>
+          {factors.map((f) => (
+            <span
+              key={f}
+              className="rounded-xs border border-hairline bg-canvas-soft px-sm py-xxs text-xs text-body"
+            >
+              {f}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

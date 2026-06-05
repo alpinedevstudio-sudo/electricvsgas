@@ -3,13 +3,15 @@ import ApplianceLayout from '../layouts/ApplianceLayout.astro';
 import FAQAccordion from '../components/calculators/FAQAccordion.astro';
 import PoolHeaterCalculator from '../components/calculators/PoolHeaterCalculator';
 import { APPLIANCES } from '../data/appliances';
+import { fetchEnergyPrices } from '../data/fetch-energy-prices';
 
 const appliance = APPLIANCES.find((a) => a.id === 'pool-heater')!;
 const canonicalURL = 'https://electricvsgas.com/electric-vs-gas-pool-heater/';
+const { prices: energyPrices, period: dataPeriod } = await fetchEnergyPrices(import.meta.env.EIA_API_KEY);
 ---
 
 <ApplianceLayout appliance={appliance} canonicalURL={canonicalURL}>
-  <PoolHeaterCalculator client:load />
+  <PoolHeaterCalculator client:load energyPrices={energyPrices} dataPeriod={dataPeriod} />
 
   <Fragment slot="methodology">
     <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">

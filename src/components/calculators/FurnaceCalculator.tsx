@@ -4,7 +4,9 @@ import IRAToggle from './IRAToggle';
 import ResultSummary from './ResultSummary';
 import CostChart from './CostChart';
 import ShareButton from './ShareButton';
+import StateRateSelector from './StateRateSelector';
 import { APPLIANCES } from '../../data/appliances';
+import type { EnergyPrices } from '../../data/types';
 
 const furnace = APPLIANCES.find((a) => a.id === 'furnace')!;
 
@@ -32,13 +34,20 @@ function fmtFixed(decimals: number) {
 
 const YEARS = Array.from({ length: 10 }, (_, i) => i + 1);
 
-export default function FurnaceCalculator() {
+export default function FurnaceCalculator({
+  energyPrices,
+  dataPeriod,
+}: {
+  energyPrices: EnergyPrices[];
+  dataPeriod: string;
+}) {
   const [heatPumpInstall, setHeatPumpInstall] = useState(def('heatPumpInstall'));
   const [gasFurnaceInstall, setGasFurnaceInstall] = useState(def('gasFurnaceInstall'));
   const [homeSqft, setHomeSqft] = useState(def('homeSqft'));
   const [heatingHoursYear, setHeatingHoursYear] = useState(def('heatingHoursYear'));
-  const [electricityKwh, setElectricityKwh] = useState(def('electricityKwh'));
-  const [gasTherm, setGasTherm] = useState(def('gasTherm'));
+  const usAvg = energyPrices.find((p) => p.code === 'US')!;
+  const [electricityKwh, setElectricityKwh] = useState(usAvg.electricityKwh);
+  const [gasTherm, setGasTherm] = useState(usAvg.gasTherm);
   const [heatPumpCOP, setHeatPumpCOP] = useState(def('heatPumpCOP'));
   const [gasFurnaceAFUE, setGasFurnaceAFUE] = useState(def('gasFurnaceAFUE'));
   const [iraCredit, setIraCredit] = useState(def('iraCredit'));
@@ -163,31 +172,38 @@ export default function FurnaceCalculator() {
               formatValue={(n) => `${n.toLocaleString('en-US')} hrs/yr`}
             />
           </div>
-          <div aria-hidden="true" className="border-t border-hairline" />
-          <div className="grid grid-cols-1 gap-lg sm:grid-cols-2">
-            <SliderInput
-              {...inp('electricityKwh')}
-              value={electricityKwh}
-              onChange={setElectricityKwh}
-              formatValue={(n) => `$${fmtFixed(2)(n)}/kWh`}
-            />
-            <SliderInput
-              {...inp('gasTherm')}
-              value={gasTherm}
-              onChange={setGasTherm}
-              formatValue={(n) => `$${fmtFixed(2)(n)}/therm`}
-            />
-          </div>
         </div>
       </section>
 
+      {/* ── Energy rates ── */}
+      <section aria-labelledby="rates-heading">
+        <h2
+          id="rates-heading"
+          className="mb-lg text-xl font-semibold tracking-[-0.04em] text-ink text-balance"
+        >
+          Energy rates
+        </h2>
+        <StateRateSelector
+          energyPrices={energyPrices}
+          dataPeriod={dataPeriod}
+          electricityKwh={electricityKwh}
+          gasTherm={gasTherm}
+          onElectricityChange={setElectricityKwh}
+          onGasChange={setGasTherm}
+          electricitySliderProps={inp('electricityKwh')}
+          gasSliderProps={inp('gasTherm')}
+        />
+      </section>
+
       {/* ── IRA credit toggle ── */}
-      <IRAToggle
-        amount={iraCredit}
-        appliance="a heat pump"
-        checked={iraEnabled}
-        onChange={setIraEnabled}
-      />
+      {iraCredit > 0 && (
+        <IRAToggle
+          amount={iraCredit}
+          appliance="a heat pump"
+          checked={iraEnabled}
+          onChange={setIraEnabled}
+        />
+      )}
 
       {/* ── Results (aria-live region) ── */}
       <div aria-live="polite" className="flex flex-col gap-xl">
@@ -262,6 +278,7 @@ export default function FurnaceCalculator() {
             breakEvenYears={breakEvenYear}
             gasLabel={furnace.gasLabel}
             electricLabel={furnace.electricLabel}
+            factors={['Installation cost', 'Annual energy cost', 'Maintenance (~$200–$350/yr)']}
           />
         </section>
 

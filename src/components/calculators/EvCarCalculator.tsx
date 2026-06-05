@@ -5,6 +5,7 @@ import ResultSummary from './ResultSummary';
 import CostChart from './CostChart';
 import ShareButton from './ShareButton';
 import { APPLIANCES } from '../../data/appliances';
+import type { EnergyPrices } from '../../data/types';
 
 const car = APPLIANCES.find((a) => a.id === 'car')!;
 
@@ -32,11 +33,18 @@ function fmtFixed(decimals: number) {
 
 const YEARS = Array.from({ length: 10 }, (_, i) => i + 1);
 
-export default function EvCarCalculator() {
+export default function EvCarCalculator({
+  energyPrices,
+  dataPeriod,
+}: {
+  energyPrices: EnergyPrices[];
+  dataPeriod: string;
+}) {
   const [evPrice, setEvPrice] = useState(def('evPrice'));
   const [gasCarPrice, setGasCarPrice] = useState(def('gasCarPrice'));
   const [annualMiles, setAnnualMiles] = useState(def('annualMiles'));
-  const [electricityKwh, setElectricityKwh] = useState(def('electricityKwh'));
+  const usAvg = energyPrices.find((p) => p.code === 'US')!;
+  const [electricityKwh, setElectricityKwh] = useState(usAvg.electricityKwh);
   const [gasPriceGallon, setGasPriceGallon] = useState(def('gasPriceGallon'));
   const [evEfficiencyMilesPerKwh, setEvEfficiencyMilesPerKwh] = useState(
     def('evEfficiencyMilesPerKwh'),
@@ -46,6 +54,18 @@ export default function EvCarCalculator() {
   const [iceMaintenanceYear, setIceMaintenanceYear] = useState(def('iceMaintenanceYear'));
   const [evFederalCredit, setEvFederalCredit] = useState(def('evFederalCredit'));
   const [iraEnabled, setIraEnabled] = useState(true);
+  const [selectedState, setSelectedState] = useState('');
+
+  const stateOptions = energyPrices.filter((p) => p.code !== 'US');
+
+  function handleStateChange(code: string) {
+    setSelectedState(code);
+    if (!code) return;
+    const prices = stateOptions.find((p) => p.code === code);
+    if (prices) setElectricityKwh(prices.electricityKwh);
+  }
+
+  const stateAvg = selectedState ? stateOptions.find((p) => p.code === selectedState) : null;
 
   const { evCumulative, iceCumulative, breakEvenYear } = useMemo(() => {
     const evAnnualFuelCost = (annualMiles / evEfficiencyMilesPerKwh) * electricityKwh;
@@ -148,13 +168,34 @@ export default function EvCarCalculator() {
             formatValue={(n) => `${n.toLocaleString('en-US')} mi/yr`}
           />
           <div aria-hidden="true" className="border-t border-hairline" />
+          <div className="flex flex-col gap-xs">
+            <label htmlFor="state-rate-select-ev" className="text-sm font-medium text-ink">
+              Your state
+            </label>
+            <select
+              id="state-rate-select-ev"
+              value={selectedState}
+              onChange={(e) => handleStateChange(e.target.value)}
+              className="w-full rounded border border-hairline bg-canvas px-3 py-1.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-offset-2"
+            >
+              <option value="">Select your state — or enter rates manually</option>
+              {stateOptions.map((p) => (
+                <option key={p.code} value={p.code}>{p.state}</option>
+              ))}
+            </select>
+          </div>
           <div className="grid grid-cols-1 gap-lg sm:grid-cols-2">
-            <SliderInput
-              {...inp('electricityKwh')}
-              value={electricityKwh}
-              onChange={setElectricityKwh}
-              formatValue={(n) => `$${fmtFixed(2)(n)}/kWh`}
-            />
+            <div className="flex flex-col gap-xs">
+              <SliderInput
+                {...inp('electricityKwh')}
+                value={electricityKwh}
+                onChange={setElectricityKwh}
+                formatValue={(n) => `$${fmtFixed(2)(n)}/kWh`}
+              />
+              {stateAvg && electricityKwh === stateAvg.electricityKwh && (
+                <span className="text-xs font-medium text-cyan-deep">EIA {dataPeriod} avg ✓</span>
+              )}
+            </div>
             <SliderInput
               {...inp('gasPriceGallon')}
               value={gasPriceGallon}
@@ -174,16 +215,21 @@ export default function EvCarCalculator() {
               formatValue={(n) => `${n} MPG`}
             />
           </div>
+          <p className="text-xs text-mute">
+            Electricity rate from EIA residential averages ({dataPeriod}). Adjust to match your actual bill.
+          </p>
         </div>
       </section>
 
       {/* ── IRA credit toggle ── */}
-      <IRAToggle
-        amount={evFederalCredit}
-        appliance="an EV"
-        checked={iraEnabled}
-        onChange={setIraEnabled}
-      />
+      {evFederalCredit > 0 && (
+        <IRAToggle
+          amount={evFederalCredit}
+          appliance="an EV"
+          checked={iraEnabled}
+          onChange={setIraEnabled}
+        />
+      )}
 
       {/* ── Results (aria-live region) ── */}
       <div aria-live="polite" className="flex flex-col gap-xl">
@@ -202,6 +248,7 @@ export default function EvCarCalculator() {
             breakEvenYears={breakEvenYear}
             gasLabel={car.gasLabel}
             electricLabel={car.electricLabel}
+            factors={['Vehicle purchase price', 'Annual fuel cost', 'Annual maintenance', 'Federal tax credit (if applied)']}
           />
         </section>
 

@@ -4,7 +4,9 @@ import IRAToggle from './IRAToggle';
 import ResultSummary from './ResultSummary';
 import CostChart from './CostChart';
 import ShareButton from './ShareButton';
+import StateRateSelector from './StateRateSelector';
 import { APPLIANCES } from '../../data/appliances';
+import type { EnergyPrices } from '../../data/types';
 
 const wh = APPLIANCES.find((a) => a.id === 'water-heater')!;
 
@@ -32,13 +34,20 @@ function fmtFixed(decimals: number) {
 
 const YEARS = Array.from({ length: 10 }, (_, i) => i + 1);
 
-export default function WaterHeaterCalculator() {
+export default function WaterHeaterCalculator({
+  energyPrices,
+  dataPeriod,
+}: {
+  energyPrices: EnergyPrices[];
+  dataPeriod: string;
+}) {
   const [hpwhCost, setHpwhCost] = useState(def('hpwhCost'));
   const [gasTankCost, setGasTankCost] = useState(def('gasTankCost'));
   const [householdSize, setHouseholdSize] = useState(def('householdSize'));
   const [gallonsPerDay, setGallonsPerDay] = useState(def('gallonsPerDay'));
-  const [electricityKwh, setElectricityKwh] = useState(def('electricityKwh'));
-  const [gasTherm, setGasTherm] = useState(def('gasTherm'));
+  const usAvg = energyPrices.find((p) => p.code === 'US')!;
+  const [electricityKwh, setElectricityKwh] = useState(usAvg.electricityKwh);
+  const [gasTherm, setGasTherm] = useState(usAvg.gasTherm);
   const [iraRebate, setIraRebate] = useState(def('iraRebate'));
   const [iraEnabled, setIraEnabled] = useState(true);
 
@@ -151,31 +160,27 @@ export default function WaterHeaterCalculator() {
         >
           Energy rates
         </h2>
-        <div className="flex flex-col gap-lg rounded-md border border-hairline bg-canvas p-lg shadow-card">
-          <div className="grid grid-cols-1 gap-lg sm:grid-cols-2">
-            <SliderInput
-              {...inp('electricityKwh')}
-              value={electricityKwh}
-              onChange={setElectricityKwh}
-              formatValue={(n) => `$${fmtFixed(2)(n)}/kWh`}
-            />
-            <SliderInput
-              {...inp('gasTherm')}
-              value={gasTherm}
-              onChange={setGasTherm}
-              formatValue={(n) => `$${fmtFixed(2)(n)}/therm`}
-            />
-          </div>
-        </div>
+        <StateRateSelector
+          energyPrices={energyPrices}
+          dataPeriod={dataPeriod}
+          electricityKwh={electricityKwh}
+          gasTherm={gasTherm}
+          onElectricityChange={setElectricityKwh}
+          onGasChange={setGasTherm}
+          electricitySliderProps={inp('electricityKwh')}
+          gasSliderProps={inp('gasTherm')}
+        />
       </section>
 
       {/* ── IRA rebate toggle ── */}
-      <IRAToggle
-        amount={iraRebate}
-        appliance="a heat pump water heater"
-        checked={iraEnabled}
-        onChange={setIraEnabled}
-      />
+      {iraRebate > 0 && (
+        <IRAToggle
+          amount={iraRebate}
+          appliance="a heat pump water heater"
+          checked={iraEnabled}
+          onChange={setIraEnabled}
+        />
+      )}
 
       {/* ── Results (aria-live region) ── */}
       <div aria-live="polite" className="flex flex-col gap-xl">
@@ -248,6 +253,7 @@ export default function WaterHeaterCalculator() {
             breakEvenYears={breakEvenYear}
             gasLabel={wh.gasLabel}
             electricLabel={wh.electricLabel}
+            factors={['Installation cost', 'Annual energy cost', 'Maintenance (~$30–$75/yr)', 'Federal rebate (if applied)']}
           />
         </section>
 

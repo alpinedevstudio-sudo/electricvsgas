@@ -3,13 +3,15 @@ import ApplianceLayout from '../layouts/ApplianceLayout.astro';
 import FAQAccordion from '../components/calculators/FAQAccordion.astro';
 import LawnCalculator from '../components/calculators/LawnCalculator';
 import { APPLIANCES } from '../data/appliances';
+import { fetchEnergyPrices } from '../data/fetch-energy-prices';
 
 const appliance = APPLIANCES.find((a) => a.id === 'lawn')!;
 const canonicalURL = 'https://electricvsgas.com/electric-vs-gas-lawn-mower/';
+const { prices: energyPrices, period: dataPeriod } = await fetchEnergyPrices(import.meta.env.EIA_API_KEY);
 ---
 
 <ApplianceLayout appliance={appliance} canonicalURL={canonicalURL}>
-  <LawnCalculator client:load />
+  <LawnCalculator client:load energyPrices={energyPrices} dataPeriod={dataPeriod} />
 
   <Fragment slot="methodology">
     <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">
@@ -27,8 +29,8 @@ const canonicalURL = 'https://electricvsgas.com/electric-vs-gas-lawn-mower/';
         sharpening and occasional cleaning (<strong class="font-medium text-ink">~$50/yr</strong>);
         gas mowers add oil changes, air filters, spark plugs, and fuel stabilizer
         (<strong class="font-medium text-ink">~$150/yr</strong>). Electric mowers have roughly
-        <strong class="font-medium text-ink">40% lower annual maintenance costs</strong> than
-        comparable gas models.
+        <strong class="font-medium text-ink">67% lower annual maintenance costs</strong> than
+        comparable gas models (based on the $50/$150 defaults above).
       </p>
       <p class="mt-sm leading-relaxed">
         The 5-year and 10-year total cost of ownership (TCO) sums purchase price plus cumulative

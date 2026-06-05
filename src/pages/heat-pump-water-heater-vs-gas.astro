@@ -3,13 +3,15 @@ import ApplianceLayout from '../layouts/ApplianceLayout.astro';
 import FAQAccordion from '../components/calculators/FAQAccordion.astro';
 import WaterHeaterCalculator from '../components/calculators/WaterHeaterCalculator';
 import { APPLIANCES } from '../data/appliances';
+import { fetchEnergyPrices } from '../data/fetch-energy-prices';
 
 const appliance = APPLIANCES.find((a) => a.id === 'water-heater')!;
 const canonicalURL = 'https://electricvsgas.com/heat-pump-water-heater-vs-gas/';
+const { prices: energyPrices, period: dataPeriod } = await fetchEnergyPrices(import.meta.env.EIA_API_KEY);
 ---
 
 <ApplianceLayout appliance={appliance} canonicalURL={canonicalURL}>
-  <WaterHeaterCalculator client:load />
+  <WaterHeaterCalculator client:load energyPrices={energyPrices} dataPeriod={dataPeriod} />
 
   <Fragment slot="methodology">
     <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">
@@ -45,8 +47,8 @@ const canonicalURL = 'https://electricvsgas.com/heat-pump-water-heater-vs-gas/';
         Annual maintenance estimates: $30/yr for HPWH (filter cleaning, anode rod inspection),
         $75/yr for gas water heater (anode rod replacement, annual inspection).
         The IRA HEEHRA point-of-sale rebate covers up to $1,750 for income-qualified households
-        (&le;150% area median income); the 25C tax credit provides 30% of installed cost up to $600
-        for all eligible filers. Both programs can be stacked.
+        (&le;150% area median income) in states with active programs. The 25C $600 tax credit
+        expired December 31, 2025 and is no longer available.
       </p>
     </section>
   </Fragment>

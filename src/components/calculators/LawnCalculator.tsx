@@ -4,6 +4,7 @@ import ResultSummary from './ResultSummary';
 import CostChart from './CostChart';
 import ShareButton from './ShareButton';
 import { APPLIANCES } from '../../data/appliances';
+import type { EnergyPrices } from '../../data/types';
 
 const lawn = APPLIANCES.find((a) => a.id === 'lawn')!;
 
@@ -31,15 +32,34 @@ function fmtFixed(decimals: number) {
 
 const YEARS = Array.from({ length: 10 }, (_, i) => i + 1);
 
-export default function LawnCalculator() {
+export default function LawnCalculator({
+  energyPrices,
+  dataPeriod,
+}: {
+  energyPrices: EnergyPrices[];
+  dataPeriod: string;
+}) {
   const [electricMowerCost, setElectricMowerCost] = useState(def('electricMowerCost'));
   const [gasMowerCost, setGasMowerCost] = useState(def('gasMowerCost'));
   const [mowsPerSeason, setMowsPerSeason] = useState(def('mowsPerSeason'));
   const [hoursPerMow, setHoursPerMow] = useState(def('hoursPerMow'));
-  const [electricityKwh, setElectricityKwh] = useState(def('electricityKwh'));
+  const usAvg = energyPrices.find((p) => p.code === 'US')!;
+  const [electricityKwh, setElectricityKwh] = useState(usAvg.electricityKwh);
   const [gasPriceGallon, setGasPriceGallon] = useState(def('gasPriceGallon'));
   const [electricMaintenanceYear, setElectricMaintenanceYear] = useState(def('electricMaintenanceYear'));
   const [gasMaintenanceYear, setGasMaintenanceYear] = useState(def('gasMaintenanceYear'));
+  const [selectedState, setSelectedState] = useState('');
+
+  const stateOptions = energyPrices.filter((p) => p.code !== 'US');
+
+  function handleStateChange(code: string) {
+    setSelectedState(code);
+    if (!code) return;
+    const prices = stateOptions.find((p) => p.code === code);
+    if (prices) setElectricityKwh(prices.electricityKwh);
+  }
+
+  const stateAvg = selectedState ? stateOptions.find((p) => p.code === selectedState) : null;
 
   const {
     electricSeasonCost,
@@ -155,13 +175,35 @@ export default function LawnCalculator() {
           Energy rates
         </h2>
         <div className="flex flex-col gap-lg rounded-md border border-hairline bg-canvas p-lg shadow-card">
+          <div className="flex flex-col gap-xs">
+            <label htmlFor="state-rate-select-lawn" className="text-sm font-medium text-ink">
+              Your state
+            </label>
+            <select
+              id="state-rate-select-lawn"
+              value={selectedState}
+              onChange={(e) => handleStateChange(e.target.value)}
+              className="w-full rounded border border-hairline bg-canvas px-3 py-1.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-offset-2"
+            >
+              <option value="">Select your state — or enter rates manually</option>
+              {stateOptions.map((p) => (
+                <option key={p.code} value={p.code}>{p.state}</option>
+              ))}
+            </select>
+          </div>
+          <div aria-hidden="true" className="border-t border-hairline" />
           <div className="grid grid-cols-1 gap-lg sm:grid-cols-2">
-            <SliderInput
-              {...inp('electricityKwh')}
-              value={electricityKwh}
-              onChange={setElectricityKwh}
-              formatValue={(n) => `$${fmtFixed(2)(n)}/kWh`}
-            />
+            <div className="flex flex-col gap-xs">
+              <SliderInput
+                {...inp('electricityKwh')}
+                value={electricityKwh}
+                onChange={setElectricityKwh}
+                formatValue={(n) => `$${fmtFixed(2)(n)}/kWh`}
+              />
+              {stateAvg && electricityKwh === stateAvg.electricityKwh && (
+                <span className="text-xs font-medium text-cyan-deep">EIA {dataPeriod} avg ✓</span>
+              )}
+            </div>
             <SliderInput
               {...inp('gasPriceGallon')}
               value={gasPriceGallon}
@@ -169,6 +211,9 @@ export default function LawnCalculator() {
               formatValue={(n) => `$${fmtFixed(2)(n)}/gal`}
             />
           </div>
+          <p className="text-xs text-mute">
+            Electricity rate from EIA residential averages ({dataPeriod}). Adjust to match your actual bill.
+          </p>
         </div>
       </section>
 
@@ -184,7 +229,7 @@ export default function LawnCalculator() {
           {/* Maintenance callout */}
           <div className="rounded-md border border-cyan bg-cyan-soft px-lg py-md">
             <p className="text-sm font-medium text-cyan-deep">
-              Electric mowers have ~40% lower annual maintenance — no oil changes, spark plugs, or carburetor cleaning.
+              Electric mowers have ~67% lower annual maintenance — no oil changes, spark plugs, or carburetor cleaning.
             </p>
           </div>
           <div className="grid grid-cols-1 gap-lg sm:grid-cols-2">
@@ -319,6 +364,7 @@ export default function LawnCalculator() {
             breakEvenYears={breakEvenYear}
             gasLabel={lawn.gasLabel}
             electricLabel={lawn.electricLabel}
+            factors={['Mower purchase price', 'Annual fuel/electricity cost', 'Annual maintenance']}
           />
         </section>
 

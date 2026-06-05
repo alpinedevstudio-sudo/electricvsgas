@@ -3,13 +3,15 @@ import ApplianceLayout from '../layouts/ApplianceLayout.astro';
 import FAQAccordion from '../components/calculators/FAQAccordion.astro';
 import EvCarCalculator from '../components/calculators/EvCarCalculator';
 import { APPLIANCES } from '../data/appliances';
+import { fetchEnergyPrices } from '../data/fetch-energy-prices';
 
 const appliance = APPLIANCES.find((a) => a.id === 'car')!;
 const canonicalURL = 'https://electricvsgas.com/electric-vs-gas-car/';
+const { prices: energyPrices, period: dataPeriod } = await fetchEnergyPrices(import.meta.env.EIA_API_KEY);
 ---
 
 <ApplianceLayout appliance={appliance} canonicalURL={canonicalURL}>
-  <EvCarCalculator client:load />
+  <EvCarCalculator client:load energyPrices={energyPrices} dataPeriod={dataPeriod} />
 
   <Fragment slot="methodology">
     <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">
@@ -17,8 +19,9 @@ const canonicalURL = 'https://electricvsgas.com/electric-vs-gas-car/';
       <p class="leading-relaxed">
         Electricity and gas prices default to U.S. EIA national averages. Calculation excludes
         insurance, depreciation, registration fees, and financing costs. Maintenance estimates
-        are based on industry survey data. Federal EV tax credit eligibility depends on vehicle,
-        income, and assembly requirements under the Inflation Reduction Act.
+        are based on industry survey data. The federal 30D EV tax credit was repealed effective
+        October 1, 2025 (One Big Beautiful Bill Act). Set the credit slider to $0 for purchases
+        after that date. Some states maintain separate EV incentives — check your state energy office.
       </p>
     </section>
   </Fragment>

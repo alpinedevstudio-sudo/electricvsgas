@@ -90,7 +90,7 @@ export const IRA_STATES: StateRebate[] = [
     maxAmount: 1000,
     incomeLimit: false,
     notes:
-      "Heat pump water heater rebates of $500–$1,000 statewide through TECH Clean California. Income-qualified households may receive up to $1,000. Can stack with the federal 25C tax credit.",
+      "Heat pump water heater rebates of $500–$1,000 statewide through TECH Clean California. Income-qualified households may receive up to $1,000. Note: the federal 25C tax credit expired December 31, 2025 and can no longer be stacked.",
   },
   {
     state: "California",
@@ -230,6 +230,6 @@ export const IRA_STATES: StateRebate[] = [
     maxAmount: 600,
     incomeLimit: false,
     notes:
-      "Puget Sound Energy and Seattle City Light offer $200–$600 rebates for heat pump water heaters. Washington's low electricity rates (10¢/kWh) make HPWHs especially cost-effective. Rebates can stack with the federal 25C tax credit.",
+      "Puget Sound Energy and Seattle City Light offer $200–$600 rebates for heat pump water heaters. Washington's low electricity rates (10¢/kWh) make HPWHs especially cost-effective. Note: the federal 25C tax credit expired December 31, 2025 and can no longer be stacked.",
   },
 ];

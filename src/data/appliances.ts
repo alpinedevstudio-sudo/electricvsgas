@@ -158,7 +158,7 @@ export const APPLIANCES: ApplianceConfig[] = [
     description:
       "Compare annual heating costs for a heat pump versus a gas furnace, including installation costs, operating efficiency, IRA tax credits, and payback period.",
     metaDescription:
-      "Heat pump vs gas furnace: see annual heating costs, payback period, and IRA tax credit savings with our free calculator. Updated for 2024 energy prices.",
+      "Heat pump vs gas furnace: see annual heating costs, payback period, and current state rebate savings with our free calculator. Updated with current EIA energy prices.",
     h1: "Heat Pump vs Gas Furnace: Annual Heating Cost Calculator",
     icon: "thermometer",
     searchVolume: 18100,
@@ -272,7 +272,7 @@ export const APPLIANCES: ApplianceConfig[] = [
       },
       {
         q: "What is the payback period for switching to a heat pump?",
-        a: "Payback period depends on climate, local utility rates, and installation cost difference. In mild climates with high gas prices (California, Pacific Northwest), payback can be as short as 4–6 years. In cold climates with cheap gas (Midwest), payback runs 8–12 years. The $2,000 IRA 25C tax credit substantially shortens payback.",
+        a: "Payback period depends on climate, local utility rates, and installation cost difference. In mild climates with high gas prices (California, Pacific Northwest), payback can be as short as 4–6 years. In cold climates with cheap gas (Midwest), payback runs 8–12 years. The 25C heat pump tax credit (up to $2,000) expired December 31, 2025; check your state energy office and utility for current rebate programs.",
       },
       {
         q: "How long does heat pump installation take?",
@@ -332,7 +332,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         max: 200,
         default: 50,
         step: 5,
-        helpText: "~20 gal/person/day; a family of 4 uses ~50–80 gal/day",
+        helpText: "~12 gal/person/day auto-set by household size; a family of 4 uses ~48 gal/day",
       },
       {
         id: "householdSize",
@@ -379,7 +379,7 @@ export const APPLIANCES: ApplianceConfig[] = [
       },
       {
         q: "What is the payback period for a heat pump water heater?",
-        a: "At national average energy prices ($0.14/kWh electricity, $1.20/therm gas), an HPWH saves roughly $250–$350 per year versus a gas water heater for a family of four. With the $600 IRA 25C tax credit applied, payback on the $500 cost premium typically runs 2–4 years.",
+        a: "At national average energy prices ($0.14/kWh electricity, $1.20/therm gas), an HPWH saves roughly $250–$350 per year versus a gas water heater for a family of four. The 25C $600 tax credit expired December 31, 2025, but the HEEHRA point-of-sale rebate (up to $1,750 for income-qualified households ≤150% AMI) remains available in states with active programs. With a rebate applied, payback on the cost premium typically runs 2–4 years.",
       },
       {
         q: "Does a heat pump water heater work in cold basements?",
@@ -452,15 +452,6 @@ export const APPLIANCES: ApplianceConfig[] = [
         step: 1,
       },
       {
-        id: "minutesPerLoad",
-        label: "Minutes per Load",
-        unit: "min",
-        min: 20,
-        max: 90,
-        default: 45,
-        step: 5,
-      },
-      {
         id: "electricityKwh",
         label: "Electricity Rate",
         unit: "$/kWh",
@@ -515,7 +506,7 @@ export const APPLIANCES: ApplianceConfig[] = [
     description:
       "Compare induction vs gas stove annual operating costs, factoring in cooking efficiency, appliance price, and local utility rates.",
     metaDescription:
-      "Induction vs gas stove cost comparison: annual energy cost, efficiency, indoor air quality, and IRA rebate eligibility. Free 2024 calculator.",
+      "Induction vs gas stove cost comparison: annual energy cost, efficiency, indoor air quality, and available rebate eligibility. Free calculator.",
     h1: "Induction vs Gas Stove: Cost, Safety & Performance",
     icon: "flame",
     searchVolume: 14800,
@@ -633,7 +624,7 @@ export const APPLIANCES: ApplianceConfig[] = [
     description:
       "Compare annual operating costs for an electric heat pump pool heater versus a gas pool heater, based on pool size, climate, and local energy rates.",
     metaDescription:
-      "Electric vs gas pool heater cost comparison: annual operating costs, payback period, and efficiency ratings. Free 2024 calculator for any pool size.",
+      "Electric vs gas pool heater cost comparison: annual operating costs, payback period, and efficiency ratings. Free calculator for any pool size.",
     h1: "Electric vs Gas Pool Heater: Operating Cost Comparison",
     icon: "waves",
     searchVolume: 5400,
@@ -867,13 +858,13 @@ export const APPLIANCES: ApplianceConfig[] = [
   {
     id: "rebates",
     slug: "electric-appliance-rebates",
-    title: "Electric Appliance Rebates by State 2024",
+    title: "Electric Appliance Rebates by State 2025–2026",
     shortTitle: "State Rebates",
     description:
       "Find federal IRA and state rebates for electric appliances including heat pumps, EVs, water heaters, and induction stoves. Updated for 2024.",
     metaDescription:
-      "IRA and state rebate finder for electric appliances. Search by state for heat pump, EV, water heater, and induction stove incentives available in 2024.",
-    h1: "IRA & State Rebates for Electric Appliances (2024)",
+      "State and utility rebate finder for electric appliances. Search by state for heat pump, EV, water heater, and induction stove incentives currently available.",
+    h1: "IRA & State Rebates for Electric Appliances (2025–2026)",
     icon: "badge-dollar-sign",
     searchVolume: 12100,
     avgCPC: 2.4,
@@ -883,7 +874,7 @@ export const APPLIANCES: ApplianceConfig[] = [
     faq: [
       {
         q: "What is the IRA and how does it affect appliance rebates?",
-        a: "The Inflation Reduction Act (IRA), signed in August 2022, allocated $4.5 billion for the High-Efficiency Electric Home Rebates Act (HEEHRA) program and expanded the 25C Energy Efficient Home Improvement Tax Credit. Together, these programs cover heat pumps, water heaters, EVs, wiring, and more through 2032.",
+        a: "The Inflation Reduction Act (IRA), signed in August 2022, allocated $4.5 billion for the High-Efficiency Electric Home Rebates Act (HEEHRA) program and created expanded 25C and 30D/25E tax credits. The tax credits (25C, 30D, 25E) were repealed by the One Big Beautiful Bill Act signed July 4, 2025, effective December 31, 2025 (25C) and September 30, 2025 (30D/25E). The HEEHRA rebate program — a separate spending appropriation — was not repealed and remains available in states with active programs.",
       },
       {
         q: "What's the difference between a tax credit and a rebate?",
@@ -895,15 +886,15 @@ export const APPLIANCES: ApplianceConfig[] = [
       },
       {
         q: "Can I combine IRA federal credits with state rebates?",
-        a: "Yes — in most cases, federal tax credits and state/utility rebates can be stacked. For example, California's TECH Clean California rebate can be combined with the federal 25C heat pump credit. Check your state program's terms, as some require the rebate to be deducted from the cost basis before calculating the federal credit.",
+        a: "State and utility rebates can generally be stacked with each other. For example, California's TECH Clean California rebate can be combined with utility-specific rebates from PG&E or SCE. Note: the federal 25C tax credit expired December 31, 2025 and is no longer available to stack. Check your state program's terms for any current stacking restrictions.",
       },
       {
         q: "When will HEEHRA rebates be available in my state?",
-        a: "HEEHRA rebates are administered by each state's energy office. States must apply for federal funds and set up their own programs. As of mid-2024, roughly a dozen states have launched programs; the remainder are expected to launch on a rolling basis through 2025–2026. Track your state's status at rewiringamerica.org.",
+        a: "HEEHRA rebates are administered by each state's energy office. States must apply for federal funds and set up their own programs. As of mid-2026, many states have launched programs while others are still rolling out. Track your state's current status at rewiringamerica.org.",
       },
       {
         q: "Are there rebates for home electrical panel upgrades?",
-        a: "Yes. The IRA 25C credit covers 30% of the cost of a new or upgraded electrical panel (breaker box) up to $600, when it's needed to support an eligible electrification project like a heat pump or EV charger. HEEHRA also includes panel upgrades as a standalone eligible improvement for income-qualified households.",
+        a: "The IRA 25C panel upgrade credit (up to $600) expired December 31, 2025 and is no longer available. HEEHRA still includes electrical panel upgrades as a standalone eligible improvement for income-qualified households (≤150% AMI) in states with active programs. Check your state energy office for availability.",
       },
     ],
   },

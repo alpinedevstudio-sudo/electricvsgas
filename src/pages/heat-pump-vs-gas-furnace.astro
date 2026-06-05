@@ -3,13 +3,15 @@ import ApplianceLayout from '../layouts/ApplianceLayout.astro';
 import FAQAccordion from '../components/calculators/FAQAccordion.astro';
 import FurnaceCalculator from '../components/calculators/FurnaceCalculator';
 import { APPLIANCES } from '../data/appliances';
+import { fetchEnergyPrices } from '../data/fetch-energy-prices';
 
 const appliance = APPLIANCES.find((a) => a.id === 'furnace')!;
 const canonicalURL = 'https://electricvsgas.com/heat-pump-vs-gas-furnace/';
+const { prices: energyPrices, period: dataPeriod } = await fetchEnergyPrices(import.meta.env.EIA_API_KEY);
 ---
 
 <ApplianceLayout appliance={appliance} canonicalURL={canonicalURL}>
-  <FurnaceCalculator client:load />
+  <FurnaceCalculator client:load energyPrices={energyPrices} dataPeriod={dataPeriod} />
 
   <Fragment slot="methodology">
     <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">
@@ -38,8 +40,9 @@ const canonicalURL = 'https://electricvsgas.com/heat-pump-vs-gas-furnace/';
         CO&#8322; estimates use 11.7 lbs/therm for natural gas combustion (EPA) and 0.92 lbs/kWh
         for the U.S. average grid (EPA eGRID 2022). In states with a cleaner grid the heat pump
         CO&#8322; advantage grows; in coal-heavy grids it shrinks. Maintenance estimates: $200/yr
-        for heat pump, $350/yr for gas furnace. The IRA 25C tax credit is capped at $2,000 for
-        heat pump installations through 2032.
+        for heat pump, $350/yr for gas furnace. The IRA 25C heat pump tax credit (up to $2,000)
+        expired for installations after December 31, 2025. State and utility rebates may still
+        apply — check your state energy office for current programs.
       </p>
     </section>
   </Fragment>

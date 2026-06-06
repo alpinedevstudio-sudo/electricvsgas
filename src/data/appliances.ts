@@ -861,7 +861,7 @@ export const APPLIANCES: ApplianceConfig[] = [
     title: "Electric Appliance Rebates by State 2026",
     shortTitle: "State Rebates",
     description:
-      "Find federal IRA and state rebates for electric appliances including heat pumps, EVs, water heaters, and induction stoves. Updated for 2024.",
+      "Find federal IRA and state rebates for electric appliances including heat pumps, EVs, water heaters, and induction stoves. Updated for 2026.",
     metaDescription:
       "State and utility rebate finder for electric appliances. Search by state for heat pump, EV, water heater, and induction stove incentives currently available.",
     h1: "IRA & State Rebates for Electric Appliances (2026)",

@@ -82,13 +82,15 @@ const canonicalURL = `${siteOrigin}/about/`;
             target="_blank"
             rel="noopener noreferrer"
           >
-            irs.gov — Clean Vehicle Credit
+            IRS Form 8936 — Clean Vehicle Credit (historical reference; credit expired September 30,
+            2025)
           </a>
         </li>
       </ul>
       <p>
-        We update defaults annually when new EIA rate data is published. The current defaults reflect
-        2024 averages.
+        Default rates are fetched live from the EIA API each time the page is built. If the API is
+        unavailable, the calculator falls back to 2026 annual averages — enter your bill number for
+        your exact rate.
       </p>
 
       <h2>Methodology</h2>

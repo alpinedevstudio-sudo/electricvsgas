@@ -42,10 +42,6 @@ const { title, description, canonicalURL, ogImage, type } = Astro.props;
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Inter font preconnect (fallback for Geist) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
     <title>{title}</title>
     <SEOHead
       title={title}

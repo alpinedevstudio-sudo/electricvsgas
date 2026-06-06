@@ -24,6 +24,12 @@ const formattedDate = post.data.publishDate.toLocaleDateString("en-US", {
   day: "numeric",
 });
 
+const formattedUpdatedDate = post.data.updatedDate?.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
 const isoDate = post.data.publishDate.toISOString();
 const isoUpdated = post.data.updatedDate?.toISOString() ?? isoDate;
 
@@ -114,12 +120,22 @@ const calculator = post.data.applianceId ? calculatorMap[post.data.applianceId] 
       </div>
       <!-- Article header -->
       <header class="mb-xl">
-        <time
-          datetime={isoDate}
-          class="font-mono text-[11px] uppercase tracking-wider text-mute"
-        >
-          {formattedDate}
-        </time>
+        <div class="flex flex-wrap items-center gap-sm">
+          <time
+            datetime={isoDate}
+            class="font-mono text-[11px] uppercase tracking-wider text-mute"
+          >
+            {formattedDate}
+          </time>
+          {formattedUpdatedDate && (
+            <time
+              datetime={isoUpdated}
+              class="inline-flex items-center rounded-full border border-cyan bg-cyan-soft px-xs py-[2px] font-mono text-[11px] uppercase tracking-wider text-cyan-deep"
+            >
+              Updated {formattedUpdatedDate}
+            </time>
+          )}
+        </div>
 
         <h1 class="mt-sm text-[28px] font-semibold leading-9 tracking-[-0.04em] text-ink text-balance md:text-[36px] md:leading-[1.15]">
           {post.data.title}

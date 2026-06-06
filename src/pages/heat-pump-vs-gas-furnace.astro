@@ -6,7 +6,8 @@ import { APPLIANCES } from '../data/appliances';
 import { fetchEnergyPrices } from '../data/fetch-energy-prices';
 
 const appliance = APPLIANCES.find((a) => a.id === 'furnace')!;
-const canonicalURL = 'https://electricvsgas.com/heat-pump-vs-gas-furnace/';
+const siteOrigin = (import.meta.env.SITE as string | undefined) ?? 'https://www.electricvsgas.com';
+const canonicalURL = `${siteOrigin}/heat-pump-vs-gas-furnace/`;
 const { prices: energyPrices, period: dataPeriod } = await fetchEnergyPrices(import.meta.env.EIA_API_KEY);
 ---
 

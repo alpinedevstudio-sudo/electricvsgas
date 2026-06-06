@@ -18,8 +18,11 @@ export default defineConfig({
         if (item.url === "https://www.electricvsgas.com/") {
           return { ...item, changefreq: "weekly", priority: 1.0 };
         }
-        if (item.url.includes("/blog/") || item.url === "https://www.electricvsgas.com/blog/") {
-          return { ...item, changefreq: "never", priority: 0.7 };
+        if (item.url === "https://www.electricvsgas.com/blog/") {
+          return { ...item, changefreq: "weekly", priority: 0.8 };
+        }
+        if (item.url.includes("/blog/")) {
+          return { ...item, changefreq: "monthly", priority: 0.7 };
         }
         return { ...item, changefreq: "monthly", priority: 0.9 };
       },

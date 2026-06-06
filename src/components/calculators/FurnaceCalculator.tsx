@@ -74,7 +74,7 @@ export default function FurnaceCalculator({
       if (acAlsoReplacing) {
         const coolingBTUPerHour = homeSqft * 20;
         acAnnualCoolingCost = (coolingBTUPerHour * coolingHoursPerYear) / (acSEER * 1000) * electricityKwh;
-        const hpCoolingSEER = Math.max(10, heatPumpCOP * 3.5);
+        const hpCoolingSEER = 18;
         hpAnnualCoolingCost = (coolingBTUPerHour * coolingHoursPerYear) / (hpCoolingSEER * 1000) * electricityKwh;
       }
 
@@ -442,7 +442,7 @@ export default function FurnaceCalculator({
               const coolingBTUPerHour = homeSqft * 20;
               acAnnualCoolingCost =
                 ((coolingBTUPerHour * coolingHoursPerYear) / (acSEER * 1000)) * elecRate;
-              const hpCoolingSEER = Math.max(10, heatPumpCOP * 3.5);
+              const hpCoolingSEER = 18;
               hpAnnualCoolingCost =
                 ((coolingBTUPerHour * coolingHoursPerYear) / (hpCoolingSEER * 1000)) * elecRate;
             }

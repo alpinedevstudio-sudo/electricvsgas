@@ -48,8 +48,8 @@ const { prices: energyPrices, period: dataPeriod } = await fetchEnergyPrices(imp
       <p class="mt-sm leading-relaxed">
         When <strong class="font-medium text-ink">"AC also needs replacing"</strong> is enabled, a
         separate central AC installation cost is added to the gas furnace scenario. Cooling costs
-        are calculated at 20 BTU/sq ft/hr load. Heat pump cooling efficiency is approximated as
-        COP &times; 3.5 SEER.
+        are calculated at 20 BTU/sq ft/hr load. Heat pump cooling efficiency is assumed at 18 SEER,
+        typical for a modern mid-efficiency heat pump.
       </p>
     </section>
   </Fragment>

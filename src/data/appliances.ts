@@ -858,13 +858,13 @@ export const APPLIANCES: ApplianceConfig[] = [
   {
     id: "rebates",
     slug: "electric-appliance-rebates",
-    title: "Electric Appliance Rebates by State 2025–2026",
+    title: "Electric Appliance Rebates by State 2026",
     shortTitle: "State Rebates",
     description:
       "Find federal IRA and state rebates for electric appliances including heat pumps, EVs, water heaters, and induction stoves. Updated for 2024.",
     metaDescription:
       "State and utility rebate finder for electric appliances. Search by state for heat pump, EV, water heater, and induction stove incentives currently available.",
-    h1: "IRA & State Rebates for Electric Appliances (2025–2026)",
+    h1: "IRA & State Rebates for Electric Appliances (2026)",
     icon: "badge-dollar-sign",
     searchVolume: 12100,
     avgCPC: 2.4,

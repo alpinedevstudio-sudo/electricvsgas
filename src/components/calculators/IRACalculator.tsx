@@ -1,7 +1,25 @@
 import { useState, useMemo } from 'react';
 import NumberInput from './NumberInput';
-import { ENERGY_PRICES } from '../../data/energy-prices';
 import { IRA_STATES } from '../../data/ira-rebates';
+
+const STATE_OPTIONS = [
+  { code: 'CA', name: 'California' },
+  { code: 'FL', name: 'Florida' },
+  { code: 'NY', name: 'New York' },
+  { code: 'TX', name: 'Texas' },
+  { code: 'WA', name: 'Washington' },
+  { code: 'OTHER', name: "My state isn't listed" },
+] as const;
+
+const HEEHRA_URL = 'https://www.energy.gov/scep/home-energy-rebates-programs';
+
+const STATE_DSIRE: Record<string, string> = {
+  CA: 'https://programs.dsireusa.org/system/program?state=CA',
+  FL: 'https://programs.dsireusa.org/system/program?state=FL',
+  NY: 'https://programs.dsireusa.org/system/program?state=NY',
+  TX: 'https://programs.dsireusa.org/system/program?state=TX',
+  WA: 'https://programs.dsireusa.org/system/program?state=WA',
+};
 
 const APPLIANCE_OPTIONS = [
   { id: 'car', label: 'New Electric Vehicle', taxCreditMax: 0, heehraMax: 0 },
@@ -13,7 +31,6 @@ const APPLIANCE_OPTIONS = [
 ] as const;
 
 type ApplianceId = (typeof APPLIANCE_OPTIONS)[number]['id'];
-type FilingStatus = 'single' | 'hoh' | 'mfj';
 type IncomeTier = 'low' | 'moderate' | 'high';
 
 const fmtUSD = new Intl.NumberFormat('en-US', {
@@ -34,26 +51,17 @@ function getHeehraFactor(tier: IncomeTier): number {
   return 0;
 }
 
-const FILING_OPTIONS: { value: FilingStatus; label: string }[] = [
-  { value: 'single', label: 'Single' },
-  { value: 'hoh', label: 'Head of Household' },
-  { value: 'mfj', label: 'Married Filing Jointly' },
-];
-
 export default function IRACalculator() {
-  const [stateCode, setStateCode] = useState('US');
+  const [stateCode, setStateCode] = useState('');
   const [income, setIncome] = useState(80000);
   const [incomeError, setIncomeError] = useState('');
-  const [filing, setFiling] = useState<FilingStatus>('single');
   const [selected, setSelected] = useState<Set<ApplianceId>>(new Set());
 
   const incomeTier = useMemo(() => getIncomeTier(income), [income]);
   const heehraFactor = getHeehraFactor(incomeTier);
-
   const results = useMemo(
     () =>
       APPLIANCE_OPTIONS.filter((a) => selected.has(a.id)).map((appliance) => {
-        const federalTaxCredit = appliance.taxCreditMax;
         const federalRebate = Math.round(appliance.heehraMax * heehraFactor);
         const stateEntry = IRA_STATES.find(
           (s) => s.code === stateCode && s.applianceId === appliance.id,
@@ -61,10 +69,9 @@ export default function IRACalculator() {
         const stateRebate = stateEntry?.amount ?? 0;
         return {
           ...appliance,
-          federalTaxCredit,
           federalRebate,
           stateRebate,
-          subtotal: federalTaxCredit + federalRebate + stateRebate,
+          subtotal: federalRebate + stateRebate,
         };
       }),
     [selected, heehraFactor, stateCode],
@@ -97,6 +104,14 @@ export default function IRACalculator() {
           Step 1 — Your household
         </h2>
         <div className="flex flex-col gap-lg rounded-md border border-hairline bg-canvas p-lg shadow-card">
+          {/* Expired-credits notice */}
+          <div className="rounded-sm border border-hairline bg-canvas-soft px-sm py-sm text-sm text-body">
+            <strong className="font-medium text-ink">Federal IRA tax credits expired.</strong>{' '}
+            The 25C (heat pump), 30D (new EV), and 25E (used EV) credits were repealed July 4, 2025
+            (P.L. 119-21). This calculator shows{' '}
+            <strong className="font-medium text-ink">HEEHRA rebates and state programs only</strong>.
+          </div>
+
           {/* State */}
           <div className="flex flex-col gap-xs">
             <label htmlFor="ira-state" className="text-sm font-medium text-ink">
@@ -108,12 +123,20 @@ export default function IRACalculator() {
               onChange={(e) => setStateCode(e.target.value)}
               className="h-10 rounded-sm border border-hairline bg-canvas px-sm text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-inset"
             >
-              {ENERGY_PRICES.map((p) => (
-                <option key={p.code} value={p.code}>
-                  {p.state}
+              <option value="" disabled>Select your state…</option>
+              {STATE_OPTIONS.map((s) => (
+                <option key={s.code} value={s.code}>
+                  {s.name}
                 </option>
               ))}
             </select>
+            {stateCode === 'OTHER' && (
+              <p className="text-xs text-body">
+                State rebate data is available for CA, FL, NY, TX, and WA only. Visit{' '}
+                <strong className="font-medium text-ink">dsire.org</strong> to find programs in
+                your area.
+              </p>
+            )}
           </div>
 
           {/* Income */}
@@ -136,31 +159,6 @@ export default function IRACalculator() {
               </p>
             )}
           </div>
-
-          {/* Filing status */}
-          <fieldset>
-            <legend className="mb-sm text-sm font-medium text-ink">Filing status</legend>
-            <div className="flex flex-wrap gap-lg">
-              {FILING_OPTIONS.map((opt) => (
-                <label
-                  key={opt.value}
-                  htmlFor={`ira-filing-${opt.value}`}
-                  className="flex cursor-pointer items-center gap-xs"
-                >
-                  <input
-                    type="radio"
-                    id={`ira-filing-${opt.value}`}
-                    name="ira-filing-status"
-                    value={opt.value}
-                    checked={filing === opt.value}
-                    onChange={() => setFiling(opt.value)}
-                    className="accent-primary"
-                  />
-                  <span className="text-sm text-ink">{opt.label}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
 
           {/* Income tier indicator */}
           <div
@@ -206,7 +204,6 @@ export default function IRACalculator() {
           <div className="grid grid-cols-1 gap-sm sm:grid-cols-2">
             {APPLIANCE_OPTIONS.map((appliance) => {
               const isChecked = selected.has(appliance.id);
-              const maxTotal = appliance.taxCreditMax + appliance.heehraMax;
               return (
                 <label
                   key={appliance.id}
@@ -228,7 +225,9 @@ export default function IRACalculator() {
                   <span className="flex flex-col gap-[2px]">
                     <span className="text-sm font-medium text-ink">{appliance.label}</span>
                     <span className="text-xs text-body">
-                      Up to {fmtUSD.format(maxTotal)} in federal incentives
+                      {appliance.heehraMax > 0
+                        ? `Up to ${fmtUSD.format(appliance.heehraMax)} HEEHRA rebate`
+                        : 'State programs may apply'}
                     </span>
                   </span>
                 </label>
@@ -256,7 +255,7 @@ export default function IRACalculator() {
                 Appliance
               </span>
               <span className="text-right text-xs font-medium uppercase tracking-wide text-mute">
-                Federal credit
+                HEEHRA rebate
               </span>
               <span className="text-right text-xs font-medium uppercase tracking-wide text-mute">
                 State rebate
@@ -274,16 +273,11 @@ export default function IRACalculator() {
               >
                 <div className="mb-xs sm:mb-0">
                   <p className="text-sm font-medium text-ink">{r.label}</p>
-                  {r.federalRebate > 0 && (
-                    <p className="mt-[2px] text-xs text-body">
-                      incl. {fmtUSD.format(r.federalRebate)} HEEHRA rebate
-                    </p>
-                  )}
                 </div>
                 <div className="flex justify-between sm:block">
-                  <span className="text-xs text-mute sm:hidden">Federal credit</span>
+                  <span className="text-xs text-mute sm:hidden">HEEHRA rebate</span>
                   <p className="num text-sm tabular-nums text-ink sm:text-right">
-                    {fmtUSD.format(r.federalTaxCredit + r.federalRebate)}
+                    {r.heehraMax === 0 ? '—' : fmtUSD.format(r.federalRebate)}
                   </p>
                 </div>
                 <div className="flex justify-between sm:block">
@@ -320,6 +314,64 @@ export default function IRACalculator() {
             are typical ranges, not guarantees. Consult your state energy office for exact
             eligibility.
           </p>
+          {/* Resources */}
+          <div className="mt-lg rounded-md border border-hairline bg-canvas p-lg shadow-card">
+            <h3 className="mb-md text-sm font-semibold text-ink">Where to apply</h3>
+            <ul className="flex flex-col gap-md">
+              <li className="flex gap-sm text-sm">
+                <span className="mt-[2px] shrink-0 font-mono text-xs text-mute" aria-hidden="true">↗</span>
+                <span>
+                  <a
+                    href={HEEHRA_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-link underline underline-offset-2 hover:text-link-hover"
+                  >
+                    HEEHRA Home Energy Rebates — energy.gov
+                  </a>
+                  <span className="ml-xs text-body">
+                    Official DOE page; check whether your state's program is active and how to apply.
+                  </span>
+                </span>
+              </li>
+              {stateCode && stateCode !== 'OTHER' && (
+                <li className="flex gap-sm text-sm">
+                  <span className="mt-[2px] shrink-0 font-mono text-xs text-mute" aria-hidden="true">↗</span>
+                  <span>
+                    <a
+                      href={STATE_DSIRE[stateCode]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-link underline underline-offset-2 hover:text-link-hover"
+                    >
+                      {STATE_OPTIONS.find((s) => s.code === stateCode)?.name} incentive programs — dsire.org
+                    </a>
+                    <span className="ml-xs text-body">
+                      Full list of active state and utility rebates for your state.
+                    </span>
+                  </span>
+                </li>
+              )}
+              {(!stateCode || stateCode === 'OTHER') && (
+                <li className="flex gap-sm text-sm">
+                  <span className="mt-[2px] shrink-0 font-mono text-xs text-mute" aria-hidden="true">↗</span>
+                  <span>
+                    <a
+                      href="https://programs.dsireusa.org/system/program"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-link underline underline-offset-2 hover:text-link-hover"
+                    >
+                      Find incentives in your state — dsire.org
+                    </a>
+                    <span className="ml-xs text-body">
+                      Searchable database of all state and utility programs.
+                    </span>
+                  </span>
+                </li>
+              )}
+            </ul>
+          </div>
 
           {/* How to claim */}
           <div className="mt-lg rounded-md border border-hairline bg-canvas p-lg shadow-card">

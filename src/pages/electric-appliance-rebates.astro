@@ -12,9 +12,9 @@ const appliance = APPLIANCES.find((a) => a.id === 'rebates')!;
 const siteOrigin = (import.meta.env.SITE as string | undefined) ?? 'https://electricvsgas.com';
 const canonicalURL = `${siteOrigin}/electric-appliance-rebates/`;
 
-const pageTitle = 'IRA Appliance Rebate Calculator 2026 — How Much Can You Save?';
+const pageTitle = 'Appliance Rebate & Incentive Finder 2026 — State & HEEHRA Programs';
 const pageDescription =
-  'How much can you save with IRA federal tax credits and HEEHRA rebates for heat pumps, EVs, water heaters, induction stoves, and more. Updated for 2026.';
+  'Find HEEHRA point-of-sale rebates and state utility programs for heat pumps, EVs, water heaters, induction stoves, and more. Federal IRA tax credits expired in 2025.';
 
 const webAppSchema = {
   '@context': 'https://schema.org',
@@ -38,7 +38,7 @@ const webAppSchema = {
 
 const breadcrumbItems = [
   { label: 'Home', href: '/' },
-  { label: 'IRA Rebate Calculator', href: '/electric-appliance-rebates/' },
+  { label: 'Appliance Rebate Finder', href: '/electric-appliance-rebates/' },
 ];
 
 const related = APPLIANCES.filter((a) => a.id !== 'rebates').slice(0, 4);
@@ -59,11 +59,12 @@ const related = APPLIANCES.filter((a) => a.id !== 'rebates').slice(0, 4);
     <!-- Page header -->
     <header class="mb-xl">
       <h1 class="mb-md text-[32px] font-semibold leading-10 tracking-[-0.04em] text-ink md:text-5xl md:leading-[1] md:tracking-[-0.05em]">
-        IRA Appliance Rebate Calculator 2026
+        Appliance Rebate &amp; Incentive Finder 2026
       </h1>
       <p class="max-w-[42rem] text-lg leading-7 text-body">
-        Enter your household income and state to see exactly how much you can claim in federal
-        tax credits and HEEHRA point-of-sale rebates for each appliance you plan to buy.
+        Enter your state and household income to see available HEEHRA point-of-sale rebates and
+        state utility programs for each appliance you plan to buy. Federal IRA tax credits expired
+        in 2025.
       </p>
     </header>
 

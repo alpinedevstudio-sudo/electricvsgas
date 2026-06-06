@@ -103,7 +103,7 @@ export default function FurnaceCalculator({
       }
 
       const co2SavedLbs =
-        (gasHeatingCost / gasTherm) * 11.7 - (hpHeatingCost / electricityKwh) * 0.92;
+        (gasHeatingCost / gasTherm) * 11.7 - (hpHeatingCost / electricityKwh) * 0.855;
 
       return {
         hpCumulative: hpCum,

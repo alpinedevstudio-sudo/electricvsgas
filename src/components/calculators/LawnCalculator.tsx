@@ -74,7 +74,7 @@ export default function LawnCalculator({
     breakEvenYear,
   } = useMemo(() => {
     const gasSeasonCost = mowsPerSeason * hoursPerMow * 0.5 * gasPriceGallon;
-    const electricSeasonCost = mowsPerSeason * hoursPerMow * 2.0 * electricityKwh;
+    const electricSeasonCost = mowsPerSeason * hoursPerMow * 0.75 * electricityKwh;
 
     const electricAnnualTotal = electricSeasonCost + electricMaintenanceYear;
     const gasAnnualTotal = gasSeasonCost + gasMaintenanceYear;
@@ -431,7 +431,7 @@ export default function LawnCalculator({
           electricityUnit="/kWh"
           gasUnit="/gal"
           computeBreakEven={(elecRate, gasRate) => {
-            const elecSeason = mowsPerSeason * hoursPerMow * 2.0 * elecRate;
+            const elecSeason = mowsPerSeason * hoursPerMow * 0.75 * elecRate;
             const gasSeason = mowsPerSeason * hoursPerMow * 0.5 * gasRate;
             let elecTotal = electricMowerCost;
             let gasTotal = gasMowerCost;

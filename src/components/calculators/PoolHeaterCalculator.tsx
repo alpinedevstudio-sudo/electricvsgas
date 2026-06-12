@@ -52,6 +52,7 @@ export default function PoolHeaterCalculator({
   const [gasTherm, setGasTherm] = useState(usAvg.gasTherm);
   const [electricityEscalation, setElectricityEscalation] = useState(3.0);
   const [gasEscalation, setGasEscalation] = useState(2.5);
+  const [hasCover, setHasCover] = useState(true);
 
   const {
     hpSeasonCost,
@@ -61,12 +62,17 @@ export default function PoolHeaterCalculator({
     breakEvenYear,
   } = useMemo(() => {
     const tempDelta = Math.max(0, targetTempF - ambientTempF);
+    // Surface heat loss (mostly evaporation): ~4.5 BTU/hr per sq ft per °F uncovered;
+    // a cover cuts heating need 50-70% (DOE) - modeled as 55% reduction.
+    const surfaceSqFt = poolGallons / (5 * 7.48); // ~5 ft average depth
+    const coverFactor = hasCover ? 0.45 : 1.0;
+    const lossBtuPerHour = 4.5 * surfaceSqFt * tempDelta * coverFactor;
     const totalSeasonBTU =
       poolGallons * 8.34 * tempDelta +
-      poolGallons * 8.34 * tempDelta * 0.02 * seasonMonths * 30;
+      lossBtuPerHour * 24 * 30 * seasonMonths;
 
     const gasSeasonCost = (totalSeasonBTU / 100000 / 0.83) * gasTherm;
-    const hpSeasonCost = (totalSeasonBTU / 3412 / 5.0) * electricityKwh;
+    const hpSeasonCost = (totalSeasonBTU / 3412 / 5.5) * electricityKwh;
 
     const hpCum: number[] = [];
     const gasCum: number[] = [];
@@ -88,7 +94,7 @@ export default function PoolHeaterCalculator({
     }
 
     return { hpSeasonCost, gasSeasonCost, hpCumulative: hpCum, gasCumulative: gasCum, breakEvenYear: breakEven };
-  }, [electricHPCost, gasHeaterCost, poolGallons, seasonMonths, targetTempF, ambientTempF, electricityKwh, gasTherm, electricityEscalation, gasEscalation]);
+  }, [electricHPCost, gasHeaterCost, poolGallons, seasonMonths, targetTempF, ambientTempF, electricityKwh, gasTherm, electricityEscalation, gasEscalation, hasCover]);
 
   const isHPCheaperSeason = hpSeasonCost <= gasSeasonCost;
 
@@ -158,6 +164,18 @@ export default function PoolHeaterCalculator({
               onChange={setAmbientTempF}
               formatValue={(n) => `${n}°F`}
             />
+            <label className="flex items-center gap-sm text-sm text-ink sm:col-span-2">
+              <input
+                type="checkbox"
+                checked={hasCover}
+                onChange={(e) => setHasCover(e.target.checked)}
+                className="h-4 w-4 rounded border-hairline accent-cyan"
+              />
+              <span>
+                Pool cover used when not swimming{' '}
+                <span className="text-mute">(cuts heating cost ~55% — DOE recommends one)</span>
+              </span>
+            </label>
           </div>
         </div>
       </section>
@@ -289,11 +307,14 @@ export default function PoolHeaterCalculator({
           gasUnit="/therm"
           computeBreakEven={(elecRate, gasRate) => {
             const tempDelta = Math.max(0, targetTempF - ambientTempF);
+            const surfaceSqFt = poolGallons / (5 * 7.48);
+            const coverFactor = hasCover ? 0.45 : 1.0;
+            const lossBtuPerHour = 4.5 * surfaceSqFt * tempDelta * coverFactor;
             const totalSeasonBTU =
               poolGallons * 8.34 * tempDelta +
-              poolGallons * 8.34 * tempDelta * 0.02 * seasonMonths * 30;
+              lossBtuPerHour * 24 * 30 * seasonMonths;
             const gasAnnual = (totalSeasonBTU / 100000 / 0.83) * gasRate;
-            const hpAnnual = (totalSeasonBTU / 3412 / 5.0) * elecRate;
+            const hpAnnual = (totalSeasonBTU / 3412 / 5.5) * elecRate;
             let hpTotal = electricHPCost;
             let gasTotal = gasHeaterCost;
             for (let y = 1; y <= 25; y++) {

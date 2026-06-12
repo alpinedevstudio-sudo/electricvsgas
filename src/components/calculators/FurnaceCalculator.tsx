@@ -64,7 +64,7 @@ export default function FurnaceCalculator({
 
   const { hpCumulative, gasCumulative, breakEvenYear, gasAnnualCost, hpAnnualCost, co2SavedLbs } =
     useMemo(() => {
-      const annualBtu = homeSqft * 35 * heatingHoursYear;
+      const annualBtu = homeSqft * 17 * heatingHoursYear;
       const gasHeatingCost = (annualBtu / gasFurnaceAFUE / 100000) * gasTherm;
       const hpHeatingCost = (annualBtu / 3412 / heatPumpCOP) * electricityKwh;
       const upfrontHP = iraEnabled ? heatPumpInstall - iraCredit : heatPumpInstall;
@@ -88,8 +88,8 @@ export default function FurnaceCalculator({
       let hpTotal = upfrontHP;
       let gasTotal = gasUpfront;
       for (let y = 1; y <= 10; y++) {
-        hpTotal += hpAnnualCost * Math.pow(1 + electricityEscalation / 100, y - 1) + 200;
-        gasTotal += gasAnnualCost * Math.pow(1 + gasEscalation / 100, y - 1) + 350;
+        hpTotal += hpAnnualCost * Math.pow(1 + electricityEscalation / 100, y - 1) + 150;
+        gasTotal += gasAnnualCost * Math.pow(1 + gasEscalation / 100, y - 1) + 150;
         hpCum.push(hpTotal);
         gasCum.push(gasTotal);
       }
@@ -432,7 +432,7 @@ export default function FurnaceCalculator({
           electricityUnit="/kWh"
           gasUnit="/therm"
           computeBreakEven={(elecRate, gasRate) => {
-            const annualBtu = homeSqft * 35 * heatingHoursYear;
+            const annualBtu = homeSqft * 17 * heatingHoursYear;
             const gasHeatingCost = (annualBtu / gasFurnaceAFUE / 100000) * gasRate;
             const hpHeatingCost = (annualBtu / 3412 / heatPumpCOP) * elecRate;
             const upfrontHP = iraEnabled ? heatPumpInstall - iraCredit : heatPumpInstall;
@@ -452,8 +452,8 @@ export default function FurnaceCalculator({
             let hpTotal = upfrontHP;
             let gasTotal = gasUpfront;
             for (let y = 1; y <= 25; y++) {
-              hpTotal += hpAnnual * Math.pow(1 + electricityEscalation / 100, y - 1) + 200;
-              gasTotal += gasAnnual * Math.pow(1 + gasEscalation / 100, y - 1) + 350;
+              hpTotal += hpAnnual * Math.pow(1 + electricityEscalation / 100, y - 1) + 150;
+              gasTotal += gasAnnual * Math.pow(1 + gasEscalation / 100, y - 1) + 150;
               if (hpTotal <= gasTotal) return y;
             }
             return null;

@@ -61,9 +61,9 @@ export default function StoveCalculator({
     annualSavings,
   } = useMemo(() => {
     const gasAnnualCost =
-      cookingHoursDay * 365 * (7000 / 100000 / gasEfficiency) * gasTherm;
+      cookingHoursDay * 365 * (4000 / 100000 / gasEfficiency) * gasTherm;
     const inductionAnnualCost =
-      cookingHoursDay * 365 * (7000 / 3412 / inductionEfficiency) * electricityKwh;
+      cookingHoursDay * 365 * (4000 / 3412 / inductionEfficiency) * electricityKwh;
 
     const indCum: number[] = [];
     const gasCum: number[] = [];
@@ -313,9 +313,9 @@ export default function StoveCalculator({
           gasUnit="/therm"
           computeBreakEven={(elecRate, gasRate) => {
             const gasAnnual =
-              cookingHoursDay * 365 * (7000 / 100000 / gasEfficiency) * gasRate;
+              cookingHoursDay * 365 * (4000 / 100000 / gasEfficiency) * gasRate;
             const indAnnual =
-              cookingHoursDay * 365 * (7000 / 3412 / inductionEfficiency) * elecRate;
+              cookingHoursDay * 365 * (4000 / 3412 / inductionEfficiency) * elecRate;
             let indTotal = inductionCost;
             let gasTotal = gasRangeCost;
             for (let y = 1; y <= 25; y++) {

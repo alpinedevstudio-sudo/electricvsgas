@@ -67,7 +67,7 @@ export async function fetchEnergyPrices(
     }
 
     const allPeriods = [...elecMap.values(), ...gasMap.values()].map((v) => v.period);
-    const latestPeriod = allPeriods.sort().at(-1) ?? '2024-01';
+    const latestPeriod = allPeriods.sort().at(-1) ?? '2026-03';
 
     const prices: EnergyPrices[] = ENERGY_PRICES.map((fallback) => ({
       ...fallback,
@@ -77,7 +77,7 @@ export async function fetchEnergyPrices(
 
     return { prices, period: formatPeriod(latestPeriod) };
   } catch (err) {
-    console.warn('[energy-prices] EIA fetch failed, using 2024 fallback data:', err);
-    return { prices: ENERGY_PRICES, period: '2024' };
+    console.warn('[energy-prices] EIA fetch failed, using 2025–2026 fallback data:', err);
+    return { prices: ENERGY_PRICES, period: '2025–2026' };
   }
 }

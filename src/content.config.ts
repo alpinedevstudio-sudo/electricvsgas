@@ -12,6 +12,7 @@ const blog = defineCollection({
     applianceId: z.string().optional(),
     author: z.string(),
     image: z.string().optional(),
+    related: z.array(z.string()).optional(),
   }),
 });
 

@@ -47,6 +47,24 @@ export const IRA_FEDERAL: IRAFederal[] = [
       "⚠ EXPIRED: The 25C panel upgrade credit was terminated for property placed in service after December 31, 2025 by P.L. 119-21. Historically: 30% of cost up to $600 when the panel upgrade was needed to support an eligible electrification project (heat pump, HPWH, EV charger). Part of the $1,200 annual 25C aggregate cap.",
   },
   {
+    applianceId: "furnace",
+    applianceName: "Heat Pump (HVAC) — HEEHRA Rebate",
+    creditType: "Rebate (HEEHRA)",
+    maxAmount: 8000,
+    percentage: 0,
+    notes:
+      "Up to $8,000 point-of-sale rebate for income-qualified households (≤150% area median income) under the HEEHRA program — the largest single HEEHRA rebate. 100% of cost covered below 80% AMI, 50% between 80–150% AMI, $14,000 total HEEHRA cap per household. Available in states with active programs; funding varies — verify with your state energy office.",
+  },
+  {
+    applianceId: "rebates",
+    applianceName: "Electrical Panel Upgrade — HEEHRA Rebate",
+    creditType: "Rebate (HEEHRA)",
+    maxAmount: 4000,
+    percentage: 0,
+    notes:
+      "Up to $4,000 point-of-sale rebate for an electrical load service center (panel) upgrade for income-qualified households (≤150% area median income) under HEEHRA. Counts toward the $14,000 total HEEHRA cap. Available in states with active programs.",
+  },
+  {
     applianceId: "stove",
     applianceName: "Induction Range or Cooktop",
     creditType: "Rebate (HEEHRA)",
@@ -230,6 +248,6 @@ export const IRA_STATES: StateRebate[] = [
     maxAmount: 600,
     incomeLimit: false,
     notes:
-      "Puget Sound Energy and Seattle City Light offer $200–$600 rebates for heat pump water heaters. Washington's low electricity rates (10¢/kWh) make HPWHs especially cost-effective. Note: the federal 25C tax credit expired December 31, 2025 and can no longer be stacked.",
+      "Puget Sound Energy and Seattle City Light offer $200–$600 rebates for heat pump water heaters. Washington's below-average electricity rates (~14¢/kWh) make HPWHs especially cost-effective. Note: the federal 25C tax credit expired December 31, 2025 and can no longer be stacked.",
   },
 ];

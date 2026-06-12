@@ -67,10 +67,10 @@ export default function DryerCalculator({
     breakEvenYear,
   } = useMemo(() => {
     const loadsPerYear = loadsPerWeek * 52;
-    const electricAnnualCost = loadsPerYear * 5 * electricityKwh;
-    const gasAnnualCost = loadsPerYear * 0.22 * gasTherm;
-    const electricCostPerLoad = 5 * electricityKwh;
-    const gasCostPerLoad = 0.22 * gasTherm;
+    const electricAnnualCost = loadsPerYear * 2.7 * electricityKwh;
+    const gasAnnualCost = loadsPerYear * 0.165 * gasTherm;
+    const electricCostPerLoad = 2.7 * electricityKwh;
+    const gasCostPerLoad = 0.165 * gasTherm;
 
     const elecCum: number[] = [];
     const gasCum: number[] = [];
@@ -208,7 +208,7 @@ export default function DryerCalculator({
               >
                 {fmtUSDCents.format(electricCostPerLoad)}
               </p>
-              <p className="mt-xs text-sm text-body">per load &middot; 5 kWh/load</p>
+              <p className="mt-xs text-sm text-body">per load &middot; 2.7 kWh/load</p>
             </div>
             <div
               className={[
@@ -229,7 +229,7 @@ export default function DryerCalculator({
               >
                 {fmtUSDCents.format(gasCostPerLoad)}
               </p>
-              <p className="mt-xs text-sm text-body">per load &middot; 0.22 therms/load</p>
+              <p className="mt-xs text-sm text-body">per load &middot; 0.165 therms/load</p>
             </div>
           </div>
         </section>

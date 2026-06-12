@@ -1,0 +1,220 @@
+---
+/**
+ * CompareBars — animated horizontal cost-comparison bars for blog posts.
+ * Matches BillCard's visual language: card shell, mono numerals, gas-orange /
+ * electric-blue / savings-green accents, dark-mode aware, restrained motion.
+ *
+ * Bars grow and numbers count up once the card scrolls into view.
+ */
+interface Row {
+  label: string;
+  value: number;
+  tone?: "gas" | "electric" | "save" | "neutral";
+  prefix?: string;
+  suffix?: string;
+  decimals?: number;
+}
+
+interface Props {
+  caption?: string;
+  rows: Row[];
+  note?: string;
+}
+
+const { caption, rows, note } = Astro.props;
+const uid = "cb-" + Math.random().toString(36).slice(2, 9);
+const max = Math.max(...rows.map((r) => Math.abs(r.value)), 1);
+---
+
+<figure class="compare-bars" data-compare-bars id={uid}>
+  {caption && <figcaption class="cb-caption mono">{caption}</figcaption>}
+  <div class="cb-rows">
+    {
+      rows.map((r) => {
+        const decimals = r.decimals ?? (Number.isInteger(r.value) ? 0 : 2);
+        const prefix = r.prefix ?? "$";
+        const suffix = r.suffix ?? "";
+        const pct = Math.max((Math.abs(r.value) / max) * 100, 2);
+        return (
+          <div class="cb-row">
+            <span class="cb-label">{r.label}</span>
+            <div class="cb-track">
+              <div
+                class:list={["cb-fill", `tone-${r.tone ?? "neutral"}`]}
+                style={`--w:${pct}%`}
+              />
+            </div>
+            <span
+              class="cb-num mono"
+              data-to={Math.abs(r.value)}
+              data-decimals={decimals}
+              data-prefix={prefix}
+              data-suffix={suffix}
+            >
+              {prefix}0{suffix}
+            </span>
+          </div>
+        );
+      })
+    }
+  </div>
+  {note && <figcaption class="cb-note mono">{note}</figcaption>}
+</figure>
+
+<style>
+  .compare-bars {
+    margin: 2rem 0;
+    padding: 1.25rem 1.25rem 1rem;
+    border: 1px solid var(--color-hairline);
+    border-radius: 14px;
+    background: var(--color-canvas);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.04),
+      0 4px 24px rgba(0, 0, 0, 0.05);
+  }
+  html.dark .compare-bars {
+    box-shadow: 0 4px 28px rgba(0, 0, 0, 0.45);
+  }
+  .mono {
+    font-family: var(--font-mono);
+  }
+  .cb-caption {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+    margin: 0 0 1rem;
+  }
+  .cb-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+  .cb-row {
+    display: grid;
+    grid-template-columns: minmax(0, 9rem) 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .cb-label {
+    font-size: 0.8125rem;
+    color: var(--color-body);
+    line-height: 1.2;
+  }
+  .cb-track {
+    height: 14px;
+    border-radius: 7px;
+    background: var(--color-canvas-soft-2);
+    overflow: hidden;
+  }
+  .cb-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 7px;
+    transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .compare-bars.in-view .cb-fill {
+    width: var(--w);
+  }
+  .tone-gas {
+    background: linear-gradient(90deg, #fb923c, #f97316);
+  }
+  .tone-electric {
+    background: linear-gradient(90deg, #38bdf8, #0070f3);
+  }
+  .tone-save {
+    background: linear-gradient(90deg, #4ade80, #22c55e);
+  }
+  .tone-neutral {
+    background: linear-gradient(90deg, #cbd5e1, #94a3b8);
+  }
+  .cb-num {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    text-align: right;
+    min-width: 4.5rem;
+  }
+  .cb-note {
+    margin: 1rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-hairline);
+    font-size: 0.6875rem;
+    color: var(--color-mute);
+    line-height: 1.4;
+  }
+  @media (max-width: 480px) {
+    .cb-row {
+      grid-template-columns: minmax(0, 6.5rem) 1fr auto;
+      gap: 0.5rem;
+    }
+    .cb-num {
+      min-width: 3.75rem;
+      font-size: 0.875rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cb-fill {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function formatNum(v: number, decimals: number, prefix: string, suffix: string) {
+    return (
+      prefix +
+      v.toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      }) +
+      suffix
+    );
+  }
+
+  function countUp(el: HTMLElement) {
+    const to = parseFloat(el.dataset.to || "0");
+    const decimals = parseInt(el.dataset.decimals || "0", 10);
+    const prefix = el.dataset.prefix || "";
+    const suffix = el.dataset.suffix || "";
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      el.textContent = formatNum(to, decimals, prefix, suffix);
+      return;
+    }
+    const ms = 900;
+    const t0 = performance.now();
+    function tick(now: number) {
+      const p = Math.min((now - t0) / ms, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = formatNum(to * ease, decimals, prefix, suffix);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function activate(card: HTMLElement) {
+    if (card.classList.contains("in-view")) return;
+    card.classList.add("in-view");
+    card.querySelectorAll<HTMLElement>(".cb-num").forEach(countUp);
+  }
+
+  const cards = document.querySelectorAll<HTMLElement>("[data-compare-bars]");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            activate(e.target as HTMLElement);
+            obs.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.35 }
+    );
+    cards.forEach((c) => io.observe(c));
+  } else {
+    cards.forEach(activate);
+  }
+</script>

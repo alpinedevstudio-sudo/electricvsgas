@@ -17,6 +17,7 @@ const { Content } = await render(post);
 
 const siteOrigin = (import.meta.env.SITE as string | undefined) ?? "https://electricvsgas.com";
 const canonicalURL = `${siteOrigin}/blog/${post.id}/`;
+const ogImagePath = `/og/${post.id}.png`;
 
 const formattedDate = post.data.publishDate.toLocaleDateString("en-US", {
   year: "numeric",
@@ -38,11 +39,13 @@ const articleSchema = {
   "@type": "Article",
   headline: post.data.title,
   description: post.data.description,
+  image: [`${siteOrigin}${ogImagePath}`],
   datePublished: isoDate,
   dateModified: isoUpdated,
   author: {
-    "@type": "Person",
+    "@type": "Organization",
     name: post.data.author,
+    url: siteOrigin,
   },
   publisher: {
     "@type": "Organization",
@@ -55,6 +58,52 @@ const articleSchema = {
     "@id": canonicalURL,
   },
 };
+
+// Strip markdown/MDX syntax down to plain text for JSON-LD output.
+function plainText(md: string): string {
+  return md
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Pull Q/A pairs out of the post's "## Frequently Asked Questions" section,
+// where each "### Question" heading is followed by its answer paragraphs.
+function extractFaqs(body: string): { question: string; answer: string }[] {
+  const headingMatch = body.match(/^## Frequently Asked Questions\s*$/m);
+  if (!headingMatch || headingMatch.index === undefined) return [];
+  const after = body.slice(headingMatch.index + headingMatch[0].length);
+  const sectionEnd = after.search(/^## |^<div/m);
+  const section = sectionEnd === -1 ? after : after.slice(0, sectionEnd);
+
+  return section
+    .split(/^### /m)
+    .slice(1)
+    .map((block) => {
+      const newline = block.indexOf("\n");
+      const question = plainText(newline === -1 ? block : block.slice(0, newline));
+      const answer = plainText(newline === -1 ? "" : block.slice(newline + 1));
+      return { question, answer };
+    })
+    .filter(({ question, answer }) => question && answer);
+}
+
+const faqs = extractFaqs(post.body ?? "");
+const faqSchema = faqs.length
+  ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqs.map(({ question, answer }) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })),
+    }
+  : null;
 
 const breadcrumbItems = [
   { label: "Home", href: "/" },
@@ -101,16 +150,23 @@ const calculatorMap: Record<string, { href: string; label: string; description: 
 };
 
 const calculator = post.data.applianceId ? calculatorMap[post.data.applianceId] : undefined;
+
+const allPosts = await getCollection("blog");
+const relatedPosts = (post.data.related ?? [])
+  .map((slug) => allPosts.find((p) => p.id === slug))
+  .filter((p) => p !== undefined);
 ---
 
 <BaseLayout
   title={`${post.data.title} | ElectricVsGas`}
   description={post.data.description}
   canonicalURL={canonicalURL}
+  ogImage={ogImagePath}
   type="article"
 >
   <Fragment slot="schema">
     <JsonLd schema={articleSchema} />
+    {faqSchema && <JsonLd schema={faqSchema} />}
   </Fragment>
 
   <div class="mx-auto max-w-[1400px] px-lg py-xl">
@@ -193,6 +249,32 @@ const calculator = post.data.applianceId ? calculatorMap[post.data.applianceId] 
               <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
           </a>
+        </aside>
+      )}
+
+      <!-- Related reading -->
+      {relatedPosts.length > 0 && (
+        <aside class="mt-xl border-t border-hairline pt-xl" aria-label="Related articles">
+          <p class="font-mono text-[11px] uppercase tracking-wider text-mute">
+            Related reading
+          </p>
+          <ul class="mt-md flex flex-col gap-md">
+            {relatedPosts.map((related) => (
+              <li>
+                <a
+                  href={`/blog/${related.id}/`}
+                  class="group block focus:outline-none focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-link focus-visible:outline-offset-2"
+                >
+                  <span class="text-base font-medium text-ink underline decoration-hairline-strong underline-offset-4 transition-colors group-hover:decoration-ink">
+                    {related.data.title}
+                  </span>
+                  <span class="mt-xs block text-sm leading-relaxed text-body">
+                    {related.data.description}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </aside>
       )}
 

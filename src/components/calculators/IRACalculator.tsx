@@ -23,9 +23,9 @@ const STATE_DSIRE: Record<string, string> = {
 
 const APPLIANCE_OPTIONS = [
   { id: 'car', label: 'New Electric Vehicle', taxCreditMax: 0, heehraMax: 0 },
-  { id: 'furnace', label: 'Heat Pump (HVAC)', taxCreditMax: 0, heehraMax: 0 },
+  { id: 'furnace', label: 'Heat Pump (HVAC)', taxCreditMax: 0, heehraMax: 8000 },
   { id: 'water-heater', label: 'Heat Pump Water Heater', taxCreditMax: 0, heehraMax: 1750 },
-  { id: 'rebates', label: 'Electrical Panel Upgrade', taxCreditMax: 0, heehraMax: 0 },
+  { id: 'rebates', label: 'Electrical Panel Upgrade', taxCreditMax: 0, heehraMax: 4000 },
   { id: 'stove', label: 'Induction Range or Cooktop', taxCreditMax: 0, heehraMax: 840 },
   { id: 'dryer', label: 'Electric / Heat Pump Dryer', taxCreditMax: 0, heehraMax: 840 },
 ] as const;
@@ -168,21 +168,24 @@ export default function IRACalculator() {
           >
             {incomeTier === 'low' && (
               <>
-                <span className="font-medium text-ink">100% HEEHRA eligible</span> — income
-                under $75k qualifies for full point-of-sale rebates.
+                <span className="font-medium text-ink">Likely 100% HEEHRA eligible</span> — HEEHRA
+                covers 100% of costs below 80% of your area median income (AMI); $75k is a rough
+                national proxy. Verify your area&apos;s AMI at huduser.gov.
               </>
             )}
             {incomeTier === 'moderate' && (
               <>
-                <span className="font-medium text-ink">50% HEEHRA eligible</span> — income
-                $75k–$140k qualifies for half the rebate amount.
+                <span className="font-medium text-ink">Likely 50% HEEHRA eligible</span> — HEEHRA
+                covers 50% of costs between 80% and 150% of area median income (AMI); $75k–$140k
+                is a rough national proxy. Verify your area&apos;s AMI at huduser.gov.
               </>
             )}
             {incomeTier === 'high' && (
               <>
-                <span className="font-medium text-ink">HEEHRA rebates not available</span> — income
-                above $140k is not eligible for point-of-sale rebates. Federal 25C and 30D tax
-                credits were repealed in 2025 and no longer apply.
+                <span className="font-medium text-ink">HEEHRA rebates likely not available</span> —
+                households above 150% of area median income (roughly $140k nationally) are not
+                eligible for point-of-sale rebates. Federal 25C and 30D tax credits were repealed
+                in 2025 and no longer apply.
               </>
             )}
           </div>

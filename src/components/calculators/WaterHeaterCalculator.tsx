@@ -56,7 +56,7 @@ export default function WaterHeaterCalculator({
 
   function handleHouseholdSize(size: number) {
     setHouseholdSize(size);
-    setGallonsPerDay(size * 12);
+    setGallonsPerDay(size * 15);
   }
 
   const { hpwhCumulative, gasCumulative, breakEvenYear, gasAnnualCost, hpwhAnnualCost } =

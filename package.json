@@ -27,6 +27,10 @@
     "tailwindcss": "^4.3.0"
   },
   "devDependencies": {
+    "@fontsource/geist-mono": "^5.2.8",
+    "@fontsource/geist-sans": "^5.2.5",
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.26.0",
     "typescript": "^6.0.3",
     "wrangler": "^4.98.0"
   }

@@ -51,7 +51,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/kWh",
         min: 0.05,
         max: 0.5,
-        default: 0.14,
+        default: 0.19,
         step: 0.01,
         helpText: "Check your electric bill for your local rate",
       },
@@ -61,7 +61,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/gal",
         min: 1.5,
         max: 8.0,
-        default: 3.5,
+        default: 4.10,
         step: 0.05,
       },
       {
@@ -70,7 +70,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "mi/kWh",
         min: 2.0,
         max: 6.0,
-        default: 3.5,
+        default: 3.3,
         step: 0.1,
         helpText: "Most EVs average 3–4 mi/kWh; EPA window sticker shows rated efficiency",
       },
@@ -80,7 +80,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "MPG",
         min: 10,
         max: 60,
-        default: 30,
+        default: 28,
         step: 1,
       },
       {
@@ -89,7 +89,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/yr",
         min: 0,
         max: 2000,
-        default: 400,
+        default: 350,
         step: 50,
         helpText: "Tires, wiper fluid, cabin air filter; no oil changes",
       },
@@ -99,7 +99,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/yr",
         min: 0,
         max: 5000,
-        default: 900,
+        default: 700,
         step: 50,
         helpText: "Oil changes, filters, transmission service, brake pads",
       },
@@ -117,15 +117,15 @@ export const APPLIANCES: ApplianceConfig[] = [
     faq: [
       {
         q: "How many years until an EV breaks even with a gas car?",
-        a: "At U.S. average energy prices, most EV buyers recoup the price premium in 3–6 years through fuel and maintenance savings. Higher gas prices or more annual miles shorten the break-even period significantly. Use the calculator above to find your personal break-even year.",
+        a: "At mid-2026 national average prices ($0.19/kWh electricity, ~$4.10/gal gasoline), a typical home-charging driver saves roughly $1,400 per year in fuel and maintenance, so most EV buyers recoup the price premium in about 4–6 years — even without the expired federal credit. More annual miles or cheap off-peak charging shortens the break-even period. Use the calculator above to find your personal break-even year.",
       },
       {
         q: "How much does it cost to charge an EV at home?",
-        a: "At the U.S. average electricity rate of $0.14/kWh and a typical EV efficiency of 3.5 mi/kWh, home charging costs about $0.04 per mile — roughly $480 per year for 12,000 miles. Public DC fast charging typically costs $0.30–$0.50/kWh, or about $0.09–$0.14 per mile.",
+        a: "At the U.S. average electricity rate of $0.19/kWh (EIA, March 2026) and a typical EV efficiency of 3.3 mi/kWh (0.30 kWh/mile), home charging costs about $0.057 per mile — roughly $680 per year for 12,000 miles. Public DC fast charging typically costs $0.35–$0.55/kWh, or about $0.11–$0.17 per mile.",
       },
       {
         q: "How much can I save on maintenance with an EV?",
-        a: "EVs have no engine oil, spark plugs, timing belts, or transmission fluid to change. Regenerative braking also greatly reduces brake wear. Consumer Reports data shows EV owners spend about 40% less on maintenance and repairs — roughly $500/year less than the average gas vehicle.",
+        a: "EVs have no engine oil, spark plugs, timing belts, or transmission fluid to change. Regenerative braking also greatly reduces brake wear. Consumer Reports data shows EV owners spend about half as much on maintenance and repairs — roughly $0.03 per mile versus $0.06 for gas vehicles, or about $360/year less at 12,000 miles.",
       },
       {
         q: "Does cold weather reduce EV range?",
@@ -210,7 +210,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/kWh",
         min: 0.05,
         max: 0.5,
-        default: 0.14,
+        default: 0.19,
         step: 0.01,
       },
       {
@@ -219,7 +219,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/therm",
         min: 0.4,
         max: 3.0,
-        default: 1.2,
+        default: 1.50,
         step: 0.05,
       },
       {
@@ -272,7 +272,7 @@ export const APPLIANCES: ApplianceConfig[] = [
       },
       {
         q: "What is the payback period for switching to a heat pump?",
-        a: "Payback period depends on climate, local utility rates, and installation cost difference. In mild climates with high gas prices (California, Pacific Northwest), payback can be as short as 4–6 years. In cold climates with cheap gas (Midwest), payback runs 8–12 years. The 25C heat pump tax credit (up to $2,000) expired December 31, 2025; check your state energy office and utility for current rebate programs.",
+        a: "Payback period depends on climate, local utility rates, and installation cost difference. Where electricity is cheap relative to gas (Pacific Northwest, Gulf states like Texas and Louisiana, Florida), payback can run 5–10 years — faster if the heat pump also replaces an aging air conditioner. In cold climates with cheap gas (Mountain West, Upper Midwest), a heat pump may not pay back on fuel cost alone. The 25C heat pump tax credit (up to $2,000) expired December 31, 2025; check your state energy office and utility for current rebate programs.",
       },
       {
         q: "How long does heat pump installation take?",
@@ -330,9 +330,9 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "gal/day",
         min: 10,
         max: 200,
-        default: 50,
+        default: 60,
         step: 5,
-        helpText: "~12 gal/person/day auto-set by household size; a family of 4 uses ~48 gal/day",
+        helpText: "~15 gal/person/day auto-set by household size; a family of 4 uses ~60 gal/day (DOE medium draw)",
       },
       {
         id: "householdSize",
@@ -349,7 +349,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/kWh",
         min: 0.05,
         max: 0.5,
-        default: 0.14,
+        default: 0.19,
         step: 0.01,
       },
       {
@@ -358,7 +358,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/therm",
         min: 0.4,
         max: 3.0,
-        default: 1.2,
+        default: 1.50,
         step: 0.05,
       },
       {
@@ -375,11 +375,11 @@ export const APPLIANCES: ApplianceConfig[] = [
     faq: [
       {
         q: "How efficient is a heat pump water heater?",
-        a: "Heat pump water heaters carry an Energy Factor (UEF) of 3.0–4.0, meaning they deliver 3–4 kWh of heat energy for every 1 kWh of electricity consumed. Gas water heaters have UEF ratings of 0.60–0.70. This makes HPWHs roughly 3–4× more energy-efficient than standard electric resistance heaters and 2–3× better than gas.",
+        a: "Heat pump water heaters carry a Uniform Energy Factor (UEF) of 3.0–4.0, meaning they deliver 3–4 kWh of heat energy for every 1 kWh of electricity consumed. Gas water heaters have UEF ratings of 0.60–0.70. This makes HPWHs roughly 4× more energy-efficient than standard electric resistance heaters and about 5× more efficient than a standard gas tank.",
       },
       {
         q: "What is the payback period for a heat pump water heater?",
-        a: "At national average energy prices ($0.14/kWh electricity, $1.20/therm gas), an HPWH saves roughly $250–$350 per year versus a gas water heater for a family of four. The 25C $600 tax credit expired December 31, 2025, but the HEEHRA point-of-sale rebate (up to $1,750 for income-qualified households ≤150% AMI) remains available in states with active programs. With a rebate applied, payback on the cost premium typically runs 2–4 years.",
+        a: "At national average energy prices ($0.19/kWh electricity, $1.50/therm gas), an HPWH costs about $203/year to run versus $286 for a standard gas tank for a family of four — roughly $80–$120/year in savings. The 25C $600 tax credit expired December 31, 2025, but the HEEHRA point-of-sale rebate (up to $1,750 for income-qualified households ≤150% AMI) remains available in states with active programs. Without a rebate, the $400–$700 premium over gas pays back in 5–8 years; replacing an electric resistance tank (~$570/year savings) pays back in under two years.",
       },
       {
         q: "Does a heat pump water heater work in cold basements?",
@@ -457,7 +457,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/kWh",
         min: 0.05,
         max: 0.5,
-        default: 0.14,
+        default: 0.19,
         step: 0.01,
       },
       {
@@ -466,18 +466,18 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/therm",
         min: 0.4,
         max: 3.0,
-        default: 1.2,
+        default: 1.50,
         step: 0.05,
       },
     ],
     faq: [
       {
         q: "Which is cheaper to run — electric or gas dryer?",
-        a: "At national average rates ($0.14/kWh, $1.20/therm), gas dryers cost roughly $0.15–$0.25 per load versus $0.30–$0.40 for a standard electric dryer — about half the operating cost. However, in regions with cheap electricity or expensive gas (e.g., New England), electric dryers can match or beat gas.",
+        a: "At national average rates ($0.19/kWh, $1.50/therm), a gas dryer costs about $0.25 per load versus $0.51 for a standard electric dryer (2.7 kWh/load) — roughly half the operating cost. The gap narrows in cheap-electricity states, and a heat pump dryer (~$0.16/load) beats gas on running cost at almost any U.S. electricity rate.",
       },
       {
         q: "Is a heat pump dryer worth the extra cost?",
-        a: "Heat pump dryers use 40–50% less electricity than conventional electric dryers, cutting annual energy cost to near parity with gas. They cost $800–$1,800 and don't require a 240V outlet — they run on 120V. Payback versus a standard electric dryer is typically 3–5 years. They also run cooler, which is gentler on fabrics.",
+        a: "Heat pump dryers use 60–70% less electricity than conventional electric dryers — about $42/year versus $133 at five loads a week — undercutting even gas on running cost. They cost $800–$1,800 and most don't require a 240V outlet — they run on 120V. Payback versus a standard electric dryer is typically 4–8 years. They also run cooler, which is gentler on fabrics.",
       },
       {
         q: "Do electric dryers need special wiring?",
@@ -538,7 +538,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "hrs/day",
         min: 0.25,
         max: 6.0,
-        default: 1.5,
+        default: 0.5,
         step: 0.25,
       },
       {
@@ -567,7 +567,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/kWh",
         min: 0.05,
         max: 0.5,
-        default: 0.14,
+        default: 0.19,
         step: 0.01,
       },
       {
@@ -576,7 +576,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/therm",
         min: 0.4,
         max: 3.0,
-        default: 1.2,
+        default: 1.50,
         step: 0.05,
       },
     ],
@@ -695,7 +695,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/kWh",
         min: 0.05,
         max: 0.5,
-        default: 0.14,
+        default: 0.19,
         step: 0.01,
       },
       {
@@ -704,14 +704,14 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/therm",
         min: 0.4,
         max: 3.0,
-        default: 1.2,
+        default: 1.50,
         step: 0.05,
       },
     ],
     faq: [
       {
         q: "Which is cheaper to run — electric heat pump or gas pool heater?",
-        a: "Electric heat pump pool heaters have a COP of 5–7, delivering 5–7 BTU of heat per BTU of electricity consumed. Gas heaters operate at ~80–85% efficiency. At national average rates, heat pump pool heaters typically cost 30–60% less per month to operate, though they heat the pool more slowly.",
+        a: "Electric heat pump pool heaters have a COP of 5–6, delivering 5–6 BTU of heat per BTU of electricity consumed. Gas heaters operate at ~80–85% efficiency. At national average rates ($0.19/kWh, $1.50/therm), a heat pump typically costs 30–60% less per month to operate than natural gas — and far less than propane — though it heats the pool more slowly.",
       },
       {
         q: "How quickly does each type of pool heater warm the water?",
@@ -727,7 +727,7 @@ export const APPLIANCES: ApplianceConfig[] = [
       },
       {
         q: "What is the lifespan of each pool heater type?",
-        a: "Electric heat pump pool heaters typically last 10–15 years with proper maintenance. Gas pool heaters last 7–12 years on average, with heat exchanger corrosion often limiting their lifespan. Both benefit from annual inspection, winterization, and keeping pool chemistry balanced to prevent corrosion.",
+        a: "Electric heat pump pool heaters typically last 10–15 years with proper maintenance. Gas pool heaters last 5–10 years on average, with heat exchanger corrosion often limiting their lifespan. Both benefit from annual inspection, winterization, and keeping pool chemistry balanced to prevent corrosion.",
       },
       {
         q: "Are there rebates for electric pool heaters?",
@@ -776,7 +776,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "mows/yr",
         min: 5,
         max: 50,
-        default: 25,
+        default: 30,
         step: 1,
       },
       {
@@ -785,7 +785,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "hrs",
         min: 0.25,
         max: 4.0,
-        default: 1.5,
+        default: 1.0,
         step: 0.25,
       },
       {
@@ -794,7 +794,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/kWh",
         min: 0.05,
         max: 0.5,
-        default: 0.14,
+        default: 0.19,
         step: 0.01,
       },
       {
@@ -803,7 +803,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/gal",
         min: 1.5,
         max: 8.0,
-        default: 3.5,
+        default: 4.10,
         step: 0.05,
       },
       {
@@ -812,7 +812,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/yr",
         min: 0,
         max: 500,
-        default: 50,
+        default: 20,
         step: 10,
         helpText: "Blade sharpening; no oil changes or air filter replacements",
       },
@@ -822,7 +822,7 @@ export const APPLIANCES: ApplianceConfig[] = [
         unit: "$/yr",
         min: 0,
         max: 500,
-        default: 150,
+        default: 75,
         step: 10,
         helpText: "Oil changes, air filter, spark plug, fuel stabilizer",
       },
@@ -882,7 +882,7 @@ export const APPLIANCES: ApplianceConfig[] = [
       },
       {
         q: "How do I know if I qualify for HEEHRA rebates?",
-        a: "HEEHRA is income-capped. Households at ≤80% area median income (AMI) receive 100% of eligible costs as rebates. Households at 80–150% AMI receive 50% of eligible costs. Households above 150% AMI are not eligible for HEEHRA but can use the 25C tax credit. Look up your area's AMI at huduser.gov.",
+        a: "HEEHRA is income-capped. Households at ≤80% area median income (AMI) receive 100% of eligible costs as rebates. Households at 80–150% AMI receive 50% of eligible costs. Households above 150% AMI are not eligible for HEEHRA — and with the 25C tax credit expired as of December 31, 2025, no federal incentive remains for them. Look up your area's AMI at huduser.gov.",
       },
       {
         q: "Can I combine IRA federal credits with state rebates?",

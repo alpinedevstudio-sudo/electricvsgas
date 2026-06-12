@@ -53,7 +53,10 @@ const { title, description, canonicalURL, ogImage, type } = Astro.props;
 
     <!-- Structured data injected by page/layout -->
     <slot name="schema" />
-    <!-- AdSense script — only emitted when PUBLIC_ADSENSE_CLIENT is configured -->
+    <!-- AdSense verification + script — only emitted when PUBLIC_ADSENSE_CLIENT is configured -->
+    {import.meta.env.PUBLIC_ADSENSE_CLIENT && (
+      <meta name="google-adsense-account" content={import.meta.env.PUBLIC_ADSENSE_CLIENT} />
+    )}
     {import.meta.env.PUBLIC_ADSENSE_CLIENT && (
       <script
         is:inline

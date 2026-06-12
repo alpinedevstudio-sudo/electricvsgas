@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import SliderInput from './SliderInput';
 import ResultSummary from './ResultSummary';
-import CostChart from './CostChart';
+import CostChart from './LazyCostChart';
 import ShareButton from './ShareButton';
 import StateRateSelector from './StateRateSelector';
 import SensitivityHeatmap from './SensitivityHeatmap';

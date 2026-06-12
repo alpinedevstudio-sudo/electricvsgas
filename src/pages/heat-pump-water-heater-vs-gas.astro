@@ -12,7 +12,7 @@ const { prices: energyPrices, period: dataPeriod } = await fetchEnergyPrices(imp
 ---
 
 <ApplianceLayout appliance={appliance} canonicalURL={canonicalURL}>
-  <WaterHeaterCalculator client:load energyPrices={energyPrices} dataPeriod={dataPeriod} />
+  <WaterHeaterCalculator client:idle energyPrices={energyPrices} dataPeriod={dataPeriod} />
 
   <Fragment slot="methodology">
     <section class="mt-xl rounded-md border border-hairline bg-canvas-soft p-lg text-sm text-body">

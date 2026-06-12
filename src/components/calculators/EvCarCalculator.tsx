@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import SliderInput from './SliderInput';
 import IRAToggle from './IRAToggle';
 import ResultSummary from './ResultSummary';
-import CostChart from './CostChart';
+import CostChart from './LazyCostChart';
 import ShareButton from './ShareButton';
 import SensitivityHeatmap from './SensitivityHeatmap';
 import { APPLIANCES } from '../../data/appliances';
